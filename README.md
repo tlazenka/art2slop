@@ -2,6 +2,9 @@
 
 _one thing yoked together_
 
+<img width="500" height="374" alt="nermo" src="https://github.com/user-attachments/assets/07fc8009-2ce6-422d-a417-175a60d9b229" />
+
+
 ## iOS and Mac Catalyst, Xcode 27
 
 Install [XcodeGen](https://github.com/yonaskolb/xcodegen) either through [Homebrew](https://brew.sh) or [Mint](https://github.com/yonaskolb/mint)
