@@ -1,0 +1,243 @@
+{
+  "description": "The real-time next-action model counts consecutive listener actions within one GA session as each event is written. With three or more transitions at this local hour, the hour's distribution weighs 0.7 against all hours (0.7 * 2/3 + 0.3 * 2/4 = 0.6167); otherwise all hours are used. Non-action events such as video_start do not break a chain, and sessions do.",
+  "device": {
+    "tz": 0
+  },
+  "bootstrapAt": 1796115600000000,
+  "operations": [
+    {
+      "op": "record",
+      "event": "search",
+      "at": 1796158800000000,
+      "params": {
+        "search_term": "rain"
+      }
+    },
+    {
+      "op": "record",
+      "event": "select_content",
+      "at": 1796158860000000,
+      "params": {
+        "content_type": "media",
+        "content_id": "55555555-5555-4555-8555-000000000041"
+      }
+    },
+    {
+      "op": "record",
+      "event": "sleep_session_start",
+      "at": 1796158920000000,
+      "params": {
+        "sleep_session_id": "22222222-2222-4222-8222-000000000001",
+        "playlist_id": "11111111-1111-4111-8111-000000000001",
+        "order_mode": "in_order",
+        "start_trigger": "manual"
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_start",
+      "at": 1796158980000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000041",
+        "video_title": "Rain",
+        "video_duration": 1800,
+        "video_current_time": 0,
+        "video_provider": "local",
+        "sleep_session_id": "22222222-2222-4222-8222-000000000001"
+      }
+    },
+    {
+      "op": "record",
+      "event": "search",
+      "at": 1796245200000000,
+      "params": {
+        "search_term": "rain"
+      }
+    },
+    {
+      "op": "record",
+      "event": "sleep_session_start",
+      "at": 1796245320000000,
+      "params": {
+        "sleep_session_id": "22222222-2222-4222-8222-000000000002",
+        "playlist_id": "11111111-1111-4111-8111-000000000001",
+        "order_mode": "in_order",
+        "start_trigger": "manual"
+      }
+    },
+    {
+      "op": "record",
+      "event": "search",
+      "at": 1796331600000000,
+      "params": {
+        "search_term": "rain"
+      }
+    },
+    {
+      "op": "record",
+      "event": "select_content",
+      "at": 1796331660000000,
+      "params": {
+        "content_type": "media",
+        "content_id": "55555555-5555-4555-8555-000000000041"
+      }
+    },
+    {
+      "op": "record",
+      "event": "sleep_session_start",
+      "at": 1796331720000000,
+      "params": {
+        "sleep_session_id": "22222222-2222-4222-8222-000000000003",
+        "playlist_id": "11111111-1111-4111-8111-000000000001",
+        "order_mode": "in_order",
+        "start_trigger": "manual"
+      }
+    },
+    {
+      "op": "record",
+      "event": "search",
+      "at": 1796374800000000,
+      "params": {
+        "search_term": "rain"
+      }
+    },
+    {
+      "op": "record",
+      "event": "wrapped_view",
+      "at": 1796374860000000,
+      "params": {
+        "period_start": 1796083200000000,
+        "period_end": 1796428800000000
+      }
+    }
+  ],
+  "checks": [
+    {
+      "sql": "SELECT from_event, to_event, local_hour, occurrences, last_timestamp FROM ga_action_transition ORDER BY from_event, to_event, local_hour",
+      "expect": {
+        "rows": [
+          [
+            "search",
+            "select_content",
+            21,
+            2,
+            1796331660000000
+          ],
+          [
+            "search",
+            "sleep_session_start",
+            21,
+            1,
+            1796245320000000
+          ],
+          [
+            "search",
+            "wrapped_view",
+            9,
+            1,
+            1796374860000000
+          ],
+          [
+            "select_content",
+            "sleep_session_start",
+            21,
+            2,
+            1796331720000000
+          ]
+        ]
+      }
+    },
+    {
+      "query": "next_actions",
+      "parameters": {
+        "from_event": "search",
+        "local_hour": 21,
+        "limit": 5
+      },
+      "expect": {
+        "columns": [
+          "to_event",
+          "occurrences",
+          "occurrences_this_hour",
+          "probability"
+        ],
+        "rows": [
+          [
+            "select_content",
+            2,
+            2,
+            0.6167
+          ],
+          [
+            "sleep_session_start",
+            1,
+            1,
+            0.3083
+          ],
+          [
+            "wrapped_view",
+            1,
+            0,
+            0.075
+          ]
+        ]
+      }
+    },
+    {
+      "query": "next_actions",
+      "parameters": {
+        "from_event": "search",
+        "local_hour": 9,
+        "limit": 5
+      },
+      "expect": {
+        "rows": [
+          [
+            "select_content",
+            2,
+            0,
+            0.5
+          ],
+          [
+            "sleep_session_start",
+            1,
+            0,
+            0.25
+          ],
+          [
+            "wrapped_view",
+            1,
+            1,
+            0.25
+          ]
+        ]
+      }
+    },
+    {
+      "query": "next_actions",
+      "parameters": {
+        "from_event": "alarm_schedule",
+        "local_hour": 21,
+        "limit": 5
+      },
+      "expect": {
+        "rows": []
+      }
+    },
+    {
+      "query": "last_action",
+      "expect": {
+        "columns": [
+          "event_name",
+          "event_timestamp"
+        ],
+        "rows": [
+          [
+            "wrapped_view",
+            1796374860000000
+          ]
+        ]
+      }
+    }
+  ]
+}

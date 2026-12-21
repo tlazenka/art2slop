@@ -1,0 +1,99 @@
+{
+  "description": "GA4 rows obey the generated catalog: declared parameters with their value column, exactly one value per parameter, append-only order; the recorder rejects undeclared, missing or unknown inputs before writing.",
+  "bootstrapAt": 1796176800000000,
+  "operations": [
+    {
+      "op": "record",
+      "event": "search",
+      "at": 1796176860000000,
+      "params": {
+        "search_term": "rain"
+      }
+    },
+    {
+      "op": "sql",
+      "sql": "INSERT INTO ga_event_param (event_id, key, string_value) SELECT event_id, 'search_term', 'x' FROM ga_event WHERE event_name = 'first_open';",
+      "expectError": "event parameter is not declared for this event in the analytics catalog"
+    },
+    {
+      "op": "sql",
+      "sql": "INSERT INTO ga_event_param (event_id, key, string_value) SELECT event_id, 'engagement_time_msec', '12' FROM ga_event WHERE event_name = 'search';",
+      "expectError": "event parameter is not declared for this event in the analytics catalog"
+    },
+    {
+      "op": "sql",
+      "sql": "INSERT INTO ga_event_param (event_id, key, int_value, double_value) SELECT event_id, 'engagement_time_msec', 1, 1.5 FROM ga_event WHERE event_name = 'search';",
+      "expectError": "CHECK constraint failed"
+    },
+    {
+      "op": "sql",
+      "sql": "INSERT INTO ga_event (event_id, event_bundle_sequence_id, event_date, event_timestamp, event_name, user_pseudo_id, stream_id, platform, app_info_id, app_info_version, device_category, device_operating_system, device_operating_system_version, device_time_zone_offset_seconds) VALUES ('77777777-7777-4777-8777-000000000001', 99, '20261201', 1796176800000000, 'search', '00000000-0000-4000-8000-0000000000a1', 's', 'IOS', 'a', '1', 'mobile', 'iOS', '26', 0);",
+      "expectError": "ga_event must be appended in time and sequence order"
+    },
+    {
+      "op": "sql",
+      "sql": "INSERT INTO ga_event (event_id, event_bundle_sequence_id, event_date, event_timestamp, event_name, user_pseudo_id, stream_id, platform, app_info_id, app_info_version, device_category, device_operating_system, device_operating_system_version, device_time_zone_offset_seconds) VALUES ('77777777-7777-4777-8777-000000000002', 99, '20261201', 1796180400000000, 'not_an_event', '00000000-0000-4000-8000-0000000000a1', 's', 'IOS', 'a', '1', 'mobile', 'iOS', '26', 0);",
+      "expectError": "FOREIGN KEY constraint failed"
+    },
+    {
+      "op": "record",
+      "event": "search",
+      "at": 1796176920000000,
+      "params": {
+        "search_term": "rain",
+        "content_id": "x"
+      },
+      "expectError": "undeclared parameter"
+    },
+    {
+      "op": "record",
+      "event": "select_content",
+      "at": 1796176920000000,
+      "params": {
+        "content_type": "media"
+      },
+      "expectError": "missing required parameter"
+    },
+    {
+      "op": "record",
+      "event": "late_night_snack",
+      "at": 1796176920000000,
+      "params": {},
+      "expectError": "not in the analytics catalog"
+    }
+  ],
+  "checks": [
+    {
+      "query": "analytics_audit",
+      "expect": {
+        "rows": []
+      }
+    },
+    {
+      "sql": "SELECT event_name FROM ga_event ORDER BY event_bundle_sequence_id",
+      "expect": {
+        "rows": [
+          [
+            "session_start"
+          ],
+          [
+            "first_open"
+          ],
+          [
+            "search"
+          ]
+        ]
+      }
+    },
+    {
+      "sql": "SELECT COUNT(*) FROM ga_event_param",
+      "expect": {
+        "rows": [
+          [
+            7
+          ]
+        ]
+      }
+    }
+  ]
+}

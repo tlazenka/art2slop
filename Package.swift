@@ -6,7 +6,7 @@ import PackageDescription
 
 let package = Package(
     name: "Muttniks",
-    platforms: [.iOS(.v18), .tvOS(.v18), .watchOS(.v11), .macCatalyst(.v18), .macOS(.v15)],
+    platforms: [.iOS(.v17), .tvOS(.v18), .watchOS(.v11), .macCatalyst(.v17), .macOS(.v15)],
     products: [
         // Products define the executables and libraries a package produces, making them visible to other packages.
         .library(
@@ -23,12 +23,13 @@ let package = Package(
         ),
         .library(name: "OnboardingFeature", targets: ["OnboardingFeature"]),
         .library(name: "SQLiteJSONBlaster", targets: ["SQLiteJSONBlaster"]),
+        .library(name: "ShareInbox", targets: ["ShareInbox"]),
+        .library(name: "ConcurrencySupport", targets: ["ConcurrencySupport"]),
+        .library(name: "LocalAnalytics", targets: ["LocalAnalytics"]),
         .library(name: "QueryBlaster", targets: ["QueryBlaster"]),
         .library(name: "SemanticCore", targets: ["SemanticCore"]),
-        .library(name: "ScopedUserDefaults", targets: ["ScopedUserDefaults"]),
         .library(name: "MuttniksStateMachines", targets: ["MuttniksStateMachines"]),
         .library(name: "CBLinearHierarchy", targets: ["CBLinearHierarchy"]),
-        .library(name: "Do", targets: ["Do"]),
         .executable(name: "earthquakes", targets: ["EarthquakesCLI"]),
         .executable(name: "feed-server", targets: ["FeedServer"]),
     ],
@@ -44,6 +45,12 @@ let package = Package(
                 .apt(["libsqlite3-dev"])
             ]
         ),
+        .target(name: "ShareInbox"),
+        .target(name: "ConcurrencySupport"),
+        .target(name: "LocalAnalytics", dependencies: ["CSQLite"]),
+        .testTarget(name: "ShareInboxTests", dependencies: ["ShareInbox"]),
+        .testTarget(name: "ConcurrencySupportTests", dependencies: ["ConcurrencySupport"]),
+        .testTarget(name: "LocalAnalyticsTests", dependencies: ["LocalAnalytics", "CSQLite"]),
         .target(
             name: "MuttniksParsers",
             dependencies: ["Do"],

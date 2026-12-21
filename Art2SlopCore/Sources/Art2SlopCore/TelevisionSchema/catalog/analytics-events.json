@@ -1,0 +1,300 @@
+{
+  "version": 1,
+  "automaticParams": [
+    {
+      "key": "ga_session_id",
+      "type": "int",
+      "required": true,
+      "description": "Unix seconds at which the GA session started. A session ends after 30 minutes without events."
+    },
+    {
+      "key": "ga_session_number",
+      "type": "int",
+      "required": true,
+      "description": "1-based count of sessions on this installation."
+    },
+    {
+      "key": "engagement_time_msec",
+      "type": "int",
+      "required": false,
+      "description": "Foreground time since the previous engagement report."
+    }
+  ],
+  "events": [
+    {
+      "name": "first_open",
+      "origin": "automatic",
+      "isAction": false,
+      "description": "Written once when the installation row is created.",
+      "params": []
+    },
+    {
+      "name": "session_start",
+      "origin": "automatic",
+      "isAction": false,
+      "description": "Written before the first event of a new GA session.",
+      "params": []
+    },
+    {
+      "name": "user_engagement",
+      "origin": "automatic",
+      "isAction": false,
+      "description": "Foreground engagement, reported when the app leaves the foreground.",
+      "params": []
+    },
+    {
+      "name": "search",
+      "origin": "recommended",
+      "isAction": true,
+      "description": "A submitted library search.",
+      "params": [
+        { "key": "search_term", "type": "string", "required": true, "description": "Free text plus filter chips, at most 100 characters." }
+      ]
+    },
+    {
+      "name": "select_content",
+      "origin": "recommended",
+      "isAction": true,
+      "description": "The listener chose a video or playlist from a list, search result or suggestion.",
+      "params": [
+        { "key": "content_type", "type": "string", "required": true, "description": "media, playlist or suggestion." },
+        { "key": "content_id", "type": "string", "required": true, "description": "media_id or playlist_id." }
+      ]
+    },
+    {
+      "name": "video_start",
+      "origin": "enhanced_measurement",
+      "isAction": false,
+      "description": "A video began playing in a sleep session (first play or autoplay).",
+      "params": [
+        { "key": "media_id", "type": "string", "required": true, "description": "media_item.media_id." },
+        { "key": "video_title", "type": "string", "required": true, "description": "Display title, truncated to 100 characters." },
+        { "key": "video_duration", "type": "int", "required": true, "description": "Seconds; 0 when unknown." },
+        { "key": "video_current_time", "type": "int", "required": true, "description": "Seconds at which playback started." },
+        { "key": "video_provider", "type": "string", "required": true, "description": "Always local." },
+        { "key": "sleep_session_id", "type": "string", "required": false, "description": "The sleep_session workflow instance." }
+      ]
+    },
+    {
+      "name": "video_progress",
+      "origin": "enhanced_measurement",
+      "isAction": false,
+      "description": "Playback crossed 10, 25, 50 or 75 percent.",
+      "params": [
+        { "key": "media_id", "type": "string", "required": true, "description": "media_item.media_id." },
+        { "key": "video_title", "type": "string", "required": true, "description": "Display title." },
+        { "key": "video_duration", "type": "int", "required": true, "description": "Seconds." },
+        { "key": "video_current_time", "type": "int", "required": true, "description": "Seconds." },
+        { "key": "video_percent", "type": "int", "required": true, "description": "10, 25, 50 or 75." },
+        { "key": "listening_time_msec", "type": "int", "required": true, "description": "Milliseconds actually played since the previous video event for this item." },
+        { "key": "sleep_session_id", "type": "string", "required": false, "description": "The sleep_session workflow instance." }
+      ]
+    },
+    {
+      "name": "video_complete",
+      "origin": "enhanced_measurement",
+      "isAction": false,
+      "description": "The video played to its end.",
+      "params": [
+        { "key": "media_id", "type": "string", "required": true, "description": "media_item.media_id." },
+        { "key": "video_title", "type": "string", "required": true, "description": "Display title." },
+        { "key": "video_duration", "type": "int", "required": true, "description": "Seconds." },
+        { "key": "video_current_time", "type": "int", "required": true, "description": "Seconds." },
+        { "key": "listening_time_msec", "type": "int", "required": true, "description": "Milliseconds actually played since the previous video event for this item." },
+        { "key": "sleep_session_id", "type": "string", "required": false, "description": "The sleep_session workflow instance." }
+      ]
+    },
+    {
+      "name": "video_resume",
+      "origin": "custom",
+      "isAction": false,
+      "description": "Playback continued after a pause or interruption.",
+      "params": [
+        { "key": "media_id", "type": "string", "required": true, "description": "media_item.media_id." },
+        { "key": "video_current_time", "type": "int", "required": true, "description": "Seconds." },
+        { "key": "sleep_session_id", "type": "string", "required": false, "description": "The sleep_session workflow instance." }
+      ]
+    },
+    {
+      "name": "video_stop",
+      "origin": "custom",
+      "isAction": false,
+      "description": "Playback of a video stopped before its end.",
+      "params": [
+        { "key": "media_id", "type": "string", "required": true, "description": "media_item.media_id." },
+        { "key": "video_title", "type": "string", "required": true, "description": "Display title." },
+        { "key": "video_duration", "type": "int", "required": true, "description": "Seconds." },
+        { "key": "video_current_time", "type": "int", "required": true, "description": "Seconds." },
+        { "key": "listening_time_msec", "type": "int", "required": true, "description": "Milliseconds actually played since the previous video event for this item." },
+        { "key": "stop_reason", "type": "string", "required": true, "description": "pause, interruption, stop, timer or failure." },
+        { "key": "sleep_session_id", "type": "string", "required": false, "description": "The sleep_session workflow instance." }
+      ]
+    },
+    {
+      "name": "file_import",
+      "origin": "custom",
+      "isAction": true,
+      "description": "A video became available in the library.",
+      "params": [
+        { "key": "media_id", "type": "string", "required": true, "description": "media_item.media_id." },
+        { "key": "source", "type": "string", "required": true, "description": "finder, picker or share." }
+      ]
+    },
+    {
+      "name": "playlist_create",
+      "origin": "custom",
+      "isAction": true,
+      "description": "A playlist (including the selection queue) was created.",
+      "params": [
+        { "key": "playlist_id", "type": "string", "required": true, "description": "playlist.playlist_id." },
+        { "key": "item_count", "type": "int", "required": true, "description": "Videos in the playlist." },
+        { "key": "order_mode", "type": "string", "required": true, "description": "playlist-rules order.mode." }
+      ]
+    },
+    {
+      "name": "playlist_update",
+      "origin": "custom",
+      "isAction": true,
+      "description": "A playlist's videos or rules changed.",
+      "params": [
+        { "key": "playlist_id", "type": "string", "required": true, "description": "playlist.playlist_id." },
+        { "key": "item_count", "type": "int", "required": true, "description": "Videos in the playlist." },
+        { "key": "order_mode", "type": "string", "required": true, "description": "playlist-rules order.mode." }
+      ]
+    },
+    {
+      "name": "sleep_session_start",
+      "origin": "custom",
+      "isAction": true,
+      "description": "A sleep session started.",
+      "params": [
+        { "key": "sleep_session_id", "type": "string", "required": true, "description": "The sleep_session workflow instance." },
+        { "key": "playlist_id", "type": "string", "required": true, "description": "playlist.playlist_id." },
+        { "key": "order_mode", "type": "string", "required": true, "description": "playlist-rules order.mode." },
+        { "key": "start_trigger", "type": "string", "required": true, "description": "manual, alarm or shortcut." }
+      ]
+    },
+    {
+      "name": "sleep_session_end",
+      "origin": "custom",
+      "isAction": false,
+      "description": "A sleep session reached a terminal state.",
+      "params": [
+        { "key": "sleep_session_id", "type": "string", "required": true, "description": "The sleep_session workflow instance." },
+        { "key": "end_reason", "type": "string", "required": true, "description": "completed, stopped or failed." },
+        { "key": "items_played", "type": "int", "required": true, "description": "Videos started in the session." },
+        { "key": "listening_time_msec", "type": "int", "required": true, "description": "Milliseconds played in the session." }
+      ]
+    },
+    {
+      "name": "sleep_session_extend",
+      "origin": "custom",
+      "isAction": true,
+      "description": "The listener interacted, so the session's limits restarted.",
+      "params": [
+        { "key": "sleep_session_id", "type": "string", "required": true, "description": "The sleep_session workflow instance." }
+      ]
+    },
+    {
+      "name": "sleep_timer_fire",
+      "origin": "custom",
+      "isAction": false,
+      "description": "A time or clock limit was reached.",
+      "params": [
+        { "key": "sleep_session_id", "type": "string", "required": true, "description": "The sleep_session workflow instance." },
+        { "key": "fade_seconds", "type": "int", "required": true, "description": "0 when fading is off." }
+      ]
+    },
+    {
+      "name": "transcript_ready",
+      "origin": "custom",
+      "isAction": false,
+      "description": "An on-device transcript was stored.",
+      "params": [
+        { "key": "media_id", "type": "string", "required": true, "description": "media_item.media_id." },
+        { "key": "locale", "type": "string", "required": true, "description": "BCP-47 locale used for recognition." },
+        { "key": "word_count", "type": "int", "required": true, "description": "Words in the transcript." },
+        { "key": "engine", "type": "string", "required": true, "description": "speech_analyzer or sf_speech_recognizer." }
+      ]
+    },
+    {
+      "name": "summary_ready",
+      "origin": "custom",
+      "isAction": false,
+      "description": "An on-device summary was stored.",
+      "params": [
+        { "key": "media_id", "type": "string", "required": true, "description": "media_item.media_id." },
+        { "key": "model", "type": "string", "required": true, "description": "foundation_models or extractive." }
+      ]
+    },
+    {
+      "name": "alarm_schedule",
+      "origin": "custom",
+      "isAction": true,
+      "description": "A bedtime schedule was given to AlarmKit.",
+      "params": [
+        { "key": "schedule_id", "type": "string", "required": true, "description": "bedtime_schedule.schedule_id." },
+        { "key": "alarm_action", "type": "string", "required": true, "description": "start_playlist or remind_only." }
+      ]
+    },
+    {
+      "name": "alarm_fire",
+      "origin": "custom",
+      "isAction": false,
+      "description": "A bedtime alarm alerted.",
+      "params": [
+        { "key": "schedule_id", "type": "string", "required": true, "description": "bedtime_schedule.schedule_id." }
+      ]
+    },
+    {
+      "name": "alarm_start_playlist",
+      "origin": "custom",
+      "isAction": true,
+      "description": "The listener chose the alarm's play button.",
+      "params": [
+        { "key": "schedule_id", "type": "string", "required": true, "description": "bedtime_schedule.schedule_id." },
+        { "key": "playlist_id", "type": "string", "required": true, "description": "playlist.playlist_id." }
+      ]
+    },
+    {
+      "name": "notification_receive",
+      "origin": "custom",
+      "isAction": false,
+      "description": "A local notification was delivered. Named after Firebase's automatic notification event.",
+      "params": [
+        { "key": "notification_id", "type": "string", "required": true, "description": "notification_log.notification_id." },
+        { "key": "notification_category", "type": "string", "required": true, "description": "notification-preferences category." }
+      ]
+    },
+    {
+      "name": "notification_open",
+      "origin": "custom",
+      "isAction": true,
+      "description": "The listener opened a local notification.",
+      "params": [
+        { "key": "notification_id", "type": "string", "required": true, "description": "notification_log.notification_id." },
+        { "key": "notification_category", "type": "string", "required": true, "description": "notification-preferences category." }
+      ]
+    },
+    {
+      "name": "health_sync",
+      "origin": "custom",
+      "isAction": false,
+      "description": "Sleep samples were read from HealthKit.",
+      "params": [
+        { "key": "sample_count", "type": "int", "required": true, "description": "Samples added or updated." },
+        { "key": "deleted_count", "type": "int", "required": true, "description": "Samples removed." }
+      ]
+    },
+    {
+      "name": "wrapped_view",
+      "origin": "custom",
+      "isAction": true,
+      "description": "The listener opened Wrapped.",
+      "params": [
+        { "key": "period_start", "type": "int", "required": true, "description": "Inclusive start, Unix microseconds." },
+        { "key": "period_end", "type": "int", "required": true, "description": "Exclusive end, Unix microseconds." }
+      ]
+    }
+  ]
+}

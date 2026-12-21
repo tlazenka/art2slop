@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:televisionblaster:playlist-rules:1",
+  "title": "PlaylistRules",
+  "description": "How a sleep playlist chooses its next video and when playback ends. Stored in playlist.rules_json. The defaults reproduce the earlier hard-coded autoplay: library order, wrap around, stop after three videos unless the listener interacts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "order", "stop", "fade", "repeat", "display"],
+  "properties": {
+    "version": {
+      "const": 1,
+      "x-ui": { "version": 1, "control": "hidden", "label": "Version" }
+    },
+    "order": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "resumeFromSavedPosition"],
+      "properties": {
+        "mode": {
+          "enum": ["in_order", "shuffle", "least_recently_played", "unplayed_first"],
+          "default": "in_order",
+          "description": "in_order: playlist positions. shuffle: a permutation fixed for one sleep session. least_recently_played: oldest video_start first. unplayed_first: never-started videos first, then playlist order.",
+          "x-ui": {
+            "version": 1,
+            "control": "picker",
+            "label": "Order",
+            "optionLabels": {
+              "in_order": "In order",
+              "shuffle": "Shuffle",
+              "least_recently_played": "Least recently played",
+              "unplayed_first": "Unplayed first"
+            }
+          }
+        },
+        "resumeFromSavedPosition": {
+          "type": "boolean",
+          "default": true,
+          "x-ui": { "version": 1, "control": "toggle", "label": "Resume where I left off" }
+        }
+      }
+    },
+    "stop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["finishCurrentItem", "extendOnInteraction"],
+      "properties": {
+        "afterItems": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 3,
+          "description": "Videos played in this session, counting the first. Absent: no limit.",
+          "x-ui": {
+            "version": 1,
+            "control": "stepper",
+            "label": "Stop after",
+            "unit": "videos",
+            "step": 1,
+            "emptyLabel": "No limit"
+          }
+        },
+        "afterMinutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 480,
+          "description": "Sleep timer measured from the session start. Absent: off.",
+          "x-ui": {
+            "version": 1,
+            "control": "stepper",
+            "label": "Sleep timer",
+            "unit": "min",
+            "step": 5,
+            "emptyLabel": "Off"
+          }
+        },
+        "atLocalTime": {
+          "$ref": "urn:televisionblaster:common:1#/$defs/timeOfDay",
+          "description": "Stop at the next occurrence of this wall-clock time after the session starts. Absent: off.",
+          "x-ui": { "version": 1, "control": "timeOfDay", "label": "Stop at", "emptyLabel": "Off" }
+        },
+        "finishCurrentItem": {
+          "type": "boolean",
+          "default": false,
+          "description": "When a timer or clock limit is reached, let the current video end instead of fading out immediately.",
+          "x-ui": { "version": 1, "control": "toggle", "label": "Finish the current video first" }
+        },
+        "extendOnInteraction": {
+          "type": "boolean",
+          "default": true,
+          "description": "Touching playback means the listener is still awake: the item count and timers restart from that moment.",
+          "x-ui": { "version": 1, "control": "toggle", "label": "Restart limits when I interact" }
+        }
+      }
+    },
+    "fade": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "durationSeconds"],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "x-ui": { "version": 1, "control": "toggle", "label": "Fade out" }
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 600,
+          "default": 60,
+          "x-ui": {
+            "version": 1,
+            "control": "stepper",
+            "label": "Fade length",
+            "unit": "s",
+            "step": 5,
+            "visibleWhen": { "pointer": "/fade/enabled", "equals": true }
+          }
+        }
+      }
+    },
+    "repeat": {
+      "enum": ["off", "playlist"],
+      "default": "playlist",
+      "description": "playlist: wrap to the first video, as the earlier autoplay did. off: end after the last video.",
+      "x-ui": {
+        "version": 1,
+        "control": "segmented",
+        "label": "At the end",
+        "optionLabels": { "off": "Stop", "playlist": "Start over" }
+      }
+    },
+    "display": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "keepScreenAwake"],
+      "properties": {
+        "mode": {
+          "enum": ["video", "audio_only"],
+          "default": "video",
+          "description": "audio_only never attaches the video layer, so playback is the same with the screen locked.",
+          "x-ui": {
+            "version": 1,
+            "control": "segmented",
+            "label": "Show",
+            "optionLabels": { "video": "Video", "audio_only": "Audio only" }
+          }
+        },
+        "keepScreenAwake": {
+          "type": "boolean",
+          "default": true,
+          "description": "Maps to AVPlayer.preventsDisplaySleepDuringVideoPlayback, which defaults to true.",
+          "x-ui": {
+            "version": 1,
+            "control": "toggle",
+            "label": "Keep the screen on during video",
+            "visibleWhen": { "pointer": "/display/mode", "equals": "video" }
+          }
+        }
+      }
+    }
+  },
+  "x-ui": {
+    "version": 1,
+    "kind": "form",
+    "title": "Sleep Rules",
+    "presentation": "sheet",
+    "sections": [
+      {
+        "id": "order",
+        "title": "Order",
+        "fields": ["/order/mode", "/order/resumeFromSavedPosition", "/repeat"]
+      },
+      {
+        "id": "stop",
+        "title": "Stop",
+        "fields": ["/stop/afterItems", "/stop/afterMinutes", "/stop/atLocalTime", "/stop/finishCurrentItem", "/stop/extendOnInteraction"],
+        "footer": "The first limit reached ends the session."
+      },
+      {
+        "id": "fade",
+        "title": "Fade Out",
+        "fields": ["/fade/enabled", "/fade/durationSeconds"]
+      },
+      {
+        "id": "display",
+        "title": "Screen",
+        "fields": ["/display/mode", "/display/keepScreenAwake"]
+      }
+    ]
+  }
+}

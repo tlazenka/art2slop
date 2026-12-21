@@ -1,0 +1,42 @@
+{
+  "kind": "transcription",
+  "version": 1,
+  "description": "On-device transcript and summary for one video. Speech (SpeechAnalyzer on iOS 26 or later, otherwise SFSpeechRecognizer with on-device recognition required) produces timed segments; Foundation Models summarizes when the on-device model is available, otherwise an extractive summary is stored. Work can be deferred to a BGProcessingTask and resumes from the persisted state after relaunch.",
+  "subject": "media",
+  "lifecycle": "finite",
+  "concurrency": "per_subject",
+  "initial": "queued",
+  "states": [
+    { "name": "queued", "terminal": false, "description": "Waiting for an idle, preferably charging, moment.",
+      "x-ui": { "version": 1, "label": "Waiting", "systemImage": "clock", "tone": "neutral" } },
+    { "name": "transcribing", "terminal": false, "description": "Speech recognition is reading the audio track.",
+      "x-ui": { "version": 1, "label": "Transcribing", "systemImage": "waveform", "tone": "active" } },
+    { "name": "summarizing", "terminal": false, "description": "The transcript is stored; a summary and fun facts are being written.",
+      "x-ui": { "version": 1, "label": "Summarizing", "systemImage": "text.badge.star", "tone": "active" } },
+    { "name": "failed", "terminal": false, "description": "The last attempt failed; it can be retried.",
+      "x-ui": { "version": 1, "label": "Failed", "systemImage": "exclamationmark.triangle", "tone": "failure" } },
+    { "name": "complete", "terminal": true, "description": "Transcript and summary are stored.",
+      "x-ui": { "version": 1, "label": "Done", "systemImage": "checkmark.circle", "tone": "success" } },
+    { "name": "skipped", "terminal": true, "description": "No speech, or the spoken language is not supported on this device.",
+      "x-ui": { "version": 1, "label": "No speech", "systemImage": "speaker.slash", "tone": "neutral" } }
+  ],
+  "transitions": [
+    { "from": "queued", "event": "start", "to": "transcribing",
+      "x-ui": { "version": 1, "label": "Transcribe now", "role": "secondary", "systemImage": "waveform" } },
+    { "from": "transcribing", "event": "transcribed", "to": "summarizing", "emits": ["transcript_ready"],
+      "x-ui": { "version": 1, "label": "Transcribed", "role": "automatic" } },
+    { "from": "transcribing", "event": "no_speech", "to": "skipped",
+      "x-ui": { "version": 1, "label": "No speech", "role": "automatic" } },
+    { "from": "transcribing", "event": "deferred", "to": "queued",
+      "description": "Background time expired or the app needed the audio session.",
+      "x-ui": { "version": 1, "label": "Later", "role": "automatic" } },
+    { "from": "transcribing", "event": "failed", "to": "failed",
+      "x-ui": { "version": 1, "label": "Failed", "role": "automatic" } },
+    { "from": "summarizing", "event": "summarized", "to": "complete", "emits": ["summary_ready"],
+      "x-ui": { "version": 1, "label": "Summarized", "role": "automatic" } },
+    { "from": "summarizing", "event": "failed", "to": "failed",
+      "x-ui": { "version": 1, "label": "Failed", "role": "automatic" } },
+    { "from": "failed", "event": "retry", "to": "queued",
+      "x-ui": { "version": 1, "label": "Try Again", "role": "primary", "systemImage": "arrow.clockwise" } }
+  ]
+}

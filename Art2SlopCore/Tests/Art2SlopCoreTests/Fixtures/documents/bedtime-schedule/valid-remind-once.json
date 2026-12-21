@@ -1,0 +1,16 @@
+{
+  "description": "One-time reminder.",
+  "valid": true,
+  "document": {
+    "version": 1,
+    "enabled": true,
+    "label": "Bedtime",
+    "time": {
+      "hour": 22,
+      "minute": 30
+    },
+    "weekdays": [],
+    "action": "remind_only",
+    "preAlertMinutes": 5
+  }
+}

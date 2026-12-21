@@ -1,0 +1,340 @@
+{
+  "description": "Playlist order modes over present, playable items: in order; unplayed first; least recently played (never played first); shuffle as a seeded permutation (seed 1000000000 gives k = 1000000001, so keys are 1000000001, 2000000002 and 852516356 for positions 0, 1 and 2).",
+  "bootstrapAt": 1795219200000000,
+  "operations": [
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000001",
+        "relative_path": "Alpha.mp4",
+        "title": "Alpha",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795222800000000,
+        "now_us": 1795222800000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000002",
+        "relative_path": "Bravo.mp4",
+        "title": "Bravo",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795222800000000,
+        "now_us": 1795222800000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000003",
+        "relative_path": "Charlie.mp4",
+        "title": "Charlie",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795222800000000,
+        "now_us": 1795222800000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000004",
+        "relative_path": "Delta.mov",
+        "title": "Delta",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795222800000000,
+        "now_us": 1795222800000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000001",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000002",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000003",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000004",
+        "probe_status": "unsupported",
+        "duration_ms": null,
+        "has_video": null,
+        "has_audio": null
+      }
+    },
+    {
+      "op": "statement",
+      "name": "playlist_save",
+      "parameters": {
+        "playlist_id": "11111111-1111-4111-8111-000000000001",
+        "name": "Bedtime",
+        "rules_json": {
+          "$resource": "defaults/playlist-rules.json"
+        },
+        "now_us": 1795222800000000,
+        "media_ids_json": {
+          "$json": [
+            "55555555-5555-4555-8555-000000000001",
+            "55555555-5555-4555-8555-000000000002",
+            "55555555-5555-4555-8555-000000000003",
+            "55555555-5555-4555-8555-000000000004"
+          ]
+        }
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_start",
+      "at": 1795223400000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000003",
+        "video_title": "Charlie",
+        "video_duration": 1800,
+        "video_current_time": 0,
+        "video_provider": "local"
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_start",
+      "at": 1795224000000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000001",
+        "video_title": "Alpha",
+        "video_duration": 1800,
+        "video_current_time": 0,
+        "video_provider": "local"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "query": "playlist_queue",
+      "parameters": {
+        "playlist_id": "11111111-1111-4111-8111-000000000001",
+        "mode": "in_order",
+        "seed": 0
+      },
+      "expect": {
+        "columns": [
+          "position",
+          "media_id",
+          "title"
+        ],
+        "rows": [
+          [
+            0,
+            "55555555-5555-4555-8555-000000000001",
+            "Alpha"
+          ],
+          [
+            1,
+            "55555555-5555-4555-8555-000000000002",
+            "Bravo"
+          ],
+          [
+            2,
+            "55555555-5555-4555-8555-000000000003",
+            "Charlie"
+          ]
+        ]
+      }
+    },
+    {
+      "query": "playlist_queue",
+      "parameters": {
+        "playlist_id": "11111111-1111-4111-8111-000000000001",
+        "mode": "unplayed_first",
+        "seed": 0
+      },
+      "expect": {
+        "columns": [
+          "position",
+          "media_id",
+          "title"
+        ],
+        "rows": [
+          [
+            1,
+            "55555555-5555-4555-8555-000000000002",
+            "Bravo"
+          ],
+          [
+            0,
+            "55555555-5555-4555-8555-000000000001",
+            "Alpha"
+          ],
+          [
+            2,
+            "55555555-5555-4555-8555-000000000003",
+            "Charlie"
+          ]
+        ]
+      }
+    },
+    {
+      "query": "playlist_queue",
+      "parameters": {
+        "playlist_id": "11111111-1111-4111-8111-000000000001",
+        "mode": "least_recently_played",
+        "seed": 0
+      },
+      "expect": {
+        "columns": [
+          "position",
+          "media_id",
+          "title"
+        ],
+        "rows": [
+          [
+            1,
+            "55555555-5555-4555-8555-000000000002",
+            "Bravo"
+          ],
+          [
+            2,
+            "55555555-5555-4555-8555-000000000003",
+            "Charlie"
+          ],
+          [
+            0,
+            "55555555-5555-4555-8555-000000000001",
+            "Alpha"
+          ]
+        ]
+      }
+    },
+    {
+      "query": "playlist_queue",
+      "parameters": {
+        "playlist_id": "11111111-1111-4111-8111-000000000001",
+        "mode": "shuffle",
+        "seed": 1000000000
+      },
+      "expect": {
+        "columns": [
+          "position",
+          "media_id",
+          "title"
+        ],
+        "rows": [
+          [
+            2,
+            "55555555-5555-4555-8555-000000000003",
+            "Charlie"
+          ],
+          [
+            0,
+            "55555555-5555-4555-8555-000000000001",
+            "Alpha"
+          ],
+          [
+            1,
+            "55555555-5555-4555-8555-000000000002",
+            "Bravo"
+          ]
+        ]
+      }
+    },
+    {
+      "query": "library_items",
+      "select": [
+        "title",
+        "probe_status",
+        "duration_ms",
+        "starts",
+        "last_start_us",
+        "has_transcript",
+        "summary"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "Alpha",
+            "playable",
+            1800000,
+            1,
+            1795224000000000,
+            0,
+            null
+          ],
+          [
+            "Bravo",
+            "playable",
+            1800000,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            "Charlie",
+            "playable",
+            1800000,
+            1,
+            1795223400000000,
+            0,
+            null
+          ],
+          [
+            "Delta",
+            "unsupported",
+            null,
+            0,
+            null,
+            0,
+            null
+          ]
+        ]
+      }
+    }
+  ]
+}

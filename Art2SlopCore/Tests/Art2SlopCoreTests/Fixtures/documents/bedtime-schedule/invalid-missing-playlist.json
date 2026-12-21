@@ -1,0 +1,22 @@
+{
+  "description": "if action is start_playlist then playlistId is required.",
+  "valid": false,
+  "document": {
+    "version": 1,
+    "enabled": true,
+    "label": "Bedtime",
+    "time": {
+      "hour": 22,
+      "minute": 30
+    },
+    "weekdays": [
+      "sunday",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday"
+    ],
+    "action": "start_playlist",
+    "preAlertMinutes": 5
+  }
+}

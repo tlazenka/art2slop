@@ -1,0 +1,813 @@
+{
+  "description": "Where something is said. transcript_matches gives each present, playable item with a complete transcript its best line for the prefix terms, all of them in one line, ranked by bm25, with when it is said and how many lines match. A partial transcript and a missing file are left out, diacritics are ignored, and the title written from the transcript is used. A new transcript replaces the item's lines in the index, while the written details stay until new ones replace them, and a file whose bytes change loses them. transcript_words completes a typed word from the index's words, only where a present, playable file with a complete transcript says it.",
+  "device": {
+    "tz": 0
+  },
+  "bootstrapAt": 1796200000000000,
+  "operations": [
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000021",
+        "relative_path": "Harbor Tour.mp4",
+        "title": "Harbor Tour",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796200000000001
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000021",
+        "probe_status": "playable",
+        "duration_ms": 600000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000022",
+        "relative_path": "Show - S01E02.mp4",
+        "title": "Show - S01E02",
+        "series_name": "Show",
+        "season_number": 1,
+        "episode_number": 2,
+        "episode_key": "show\n1\n2",
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796200000000002
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000022",
+        "probe_status": "playable",
+        "duration_ms": 600000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000023",
+        "relative_path": "Unfinished.mp4",
+        "title": "Unfinished",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796200000000003
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000023",
+        "probe_status": "playable",
+        "duration_ms": 600000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000024",
+        "relative_path": "Gone.mp4",
+        "title": "Gone",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796200000000004
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000024",
+        "probe_status": "playable",
+        "duration_ms": 600000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_begin",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000021",
+        "locale": "en-US",
+        "engine": "speech_analyzer",
+        "now_us": 1796200000000010
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000021",
+        "ordinal": 0,
+        "start_ms": 0,
+        "end_ms": 3500,
+        "text": "Welcome aboard."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000021",
+        "ordinal": 1,
+        "start_ms": 4000,
+        "end_ms": 7500,
+        "text": "The boats leave the harbor at dawn."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000021",
+        "ordinal": 2,
+        "start_ms": 8000,
+        "end_ms": 11500,
+        "text": "Gulls follow the boats out of the harbor."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000021",
+        "ordinal": 3,
+        "start_ms": 12000,
+        "end_ms": 15500,
+        "text": "We come back to the harbor at dusk."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_complete",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000021",
+        "word_count": 25
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_begin",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000022",
+        "locale": "en-US",
+        "engine": "speech_analyzer",
+        "now_us": 1796200000000011
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000022",
+        "ordinal": 0,
+        "start_ms": 0,
+        "end_ms": 3500,
+        "text": "Let's meet at the café."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000022",
+        "ordinal": 1,
+        "start_ms": 4000,
+        "end_ms": 7500,
+        "text": "The cafe on the corner has the best coffee."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000022",
+        "ordinal": 2,
+        "start_ms": 8000,
+        "end_ms": 11500,
+        "text": "See you there."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_complete",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000022",
+        "word_count": 17
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_begin",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000023",
+        "locale": "en-US",
+        "engine": "speech_analyzer",
+        "now_us": 1796200000000012
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000023",
+        "ordinal": 0,
+        "start_ms": 0,
+        "end_ms": 3500,
+        "text": "The harbor is quiet tonight."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_begin",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000024",
+        "locale": "en-US",
+        "engine": "speech_analyzer",
+        "now_us": 1796200000000013
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000024",
+        "ordinal": 0,
+        "start_ms": 0,
+        "end_ms": 3500,
+        "text": "The harbor at night."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_complete",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000024",
+        "word_count": 4
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_mark_missing",
+      "parameters": {
+        "present_paths_json": {
+          "$json": [
+            "Harbor Tour.mp4",
+            "Show - S01E02.mp4",
+            "Unfinished.mp4"
+          ]
+        }
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_details_replace",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000021",
+        "model": "foundation_models",
+        "now_us": 1796200000000020,
+        "summaries_json": {
+          "$json": [
+            {
+              "kind": "title",
+              "text": "A Day in the Harbor"
+            }
+          ]
+        },
+        "keywords_json": {
+          "$json": []
+        }
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_matches",
+      "parameters": {
+        "fts_query": "\"harbor\"*",
+        "limit": 10
+      },
+      "select": [
+        "media_id",
+        "title",
+        "start_ms",
+        "end_ms",
+        "line",
+        "matching_lines",
+        "before_2",
+        "before_1",
+        "after_1",
+        "after_2"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000021",
+            "A Day in the Harbor",
+            4000,
+            7500,
+            "The boats leave the harbor at dawn.",
+            3,
+            null,
+            "Welcome aboard.",
+            "Gulls follow the boats out of the harbor.",
+            "We come back to the harbor at dusk."
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_matches",
+      "parameters": {
+        "fts_query": "\"gulls\"* \"harbor\"*",
+        "limit": 10
+      },
+      "select": [
+        "media_id",
+        "start_ms",
+        "matching_lines"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000021",
+            8000,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_matches",
+      "parameters": {
+        "fts_query": "\"gulls\"* \"dusk\"*",
+        "limit": 10
+      },
+      "select": [
+        "media_id"
+      ],
+      "expect": {
+        "rows": []
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_matches",
+      "parameters": {
+        "fts_query": "\"cafe\"*",
+        "limit": 10
+      },
+      "select": [
+        "media_id",
+        "title",
+        "series_name",
+        "season_number",
+        "episode_number",
+        "matching_lines"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000022",
+            "Show - S01E02",
+            "Show",
+            1,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_matches",
+      "parameters": {
+        "fts_query": "\"café\"*",
+        "limit": 10
+      },
+      "select": [
+        "media_id",
+        "matching_lines"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000022",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_matches",
+      "parameters": {
+        "fts_query": "\"co\"*",
+        "limit": 10
+      },
+      "select": [
+        "media_id",
+        "line"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000022",
+            "The cafe on the corner has the best coffee."
+          ],
+          [
+            "66666666-6666-4666-8666-000000000021",
+            "We come back to the harbor at dusk."
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_matches",
+      "parameters": {
+        "fts_query": "\"harbor\"* OR \"cafe\"*",
+        "limit": 1
+      },
+      "select": [
+        "media_id"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000022"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "sql": "SELECT COUNT(*) FROM transcript_segment_search WHERE media_id = '66666666-6666-4666-8666-000000000021'",
+      "expect": {
+        "rows": [
+          [
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "sql": "SELECT COUNT(*) FROM transcript_segment_search WHERE media_id = '66666666-6666-4666-8666-000000000023'",
+      "expect": {
+        "rows": [
+          [
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_words",
+      "parameters": {
+        "prefix": "co",
+        "limit": 10
+      },
+      "select": [
+        "word",
+        "lines"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "coffee",
+            1
+          ],
+          [
+            "come",
+            1
+          ],
+          [
+            "corner",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_words",
+      "parameters": {
+        "prefix": "co",
+        "limit": 1
+      },
+      "select": [
+        "word",
+        "lines"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "coffee",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_words",
+      "parameters": {
+        "prefix": "harb",
+        "limit": 10
+      },
+      "select": [
+        "word",
+        "lines"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "harbor",
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_words",
+      "parameters": {
+        "prefix": "harbor",
+        "limit": 10
+      },
+      "select": [
+        "word",
+        "lines"
+      ],
+      "expect": {
+        "rows": []
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_words",
+      "parameters": {
+        "prefix": "qui",
+        "limit": 10
+      },
+      "select": [
+        "word",
+        "lines"
+      ],
+      "expect": {
+        "rows": []
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_words",
+      "parameters": {
+        "prefix": "nig",
+        "limit": 10
+      },
+      "select": [
+        "word",
+        "lines"
+      ],
+      "expect": {
+        "rows": []
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_words",
+      "parameters": {
+        "prefix": "caf",
+        "limit": 10
+      },
+      "select": [
+        "word",
+        "lines"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "cafe",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_begin",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000021",
+        "locale": "en-US",
+        "engine": "speech_analyzer",
+        "now_us": 1796200000000030
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000021",
+        "ordinal": 0,
+        "start_ms": 0,
+        "end_ms": 3500,
+        "text": "Fog over the water."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000021",
+        "ordinal": 1,
+        "start_ms": 4000,
+        "end_ms": 7500,
+        "text": "The ferry sounds its horn."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_complete",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000021",
+        "word_count": 9
+      }
+    },
+    {
+      "op": "check",
+      "sql": "SELECT COUNT(*) FROM transcript_segment_search WHERE media_id = '66666666-6666-4666-8666-000000000021'",
+      "expect": {
+        "rows": [
+          [
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_matches",
+      "parameters": {
+        "fts_query": "\"gulls\"*",
+        "limit": 10
+      },
+      "select": [
+        "media_id"
+      ],
+      "expect": {
+        "rows": []
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_matches",
+      "parameters": {
+        "fts_query": "\"ferry\"*",
+        "limit": 10
+      },
+      "select": [
+        "media_id",
+        "title",
+        "start_ms",
+        "line",
+        "matching_lines"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000021",
+            "A Day in the Harbor",
+            4000,
+            "The ferry sounds its horn.",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000022",
+        "relative_path": "Show - S01E02.mp4",
+        "title": "Show - S01E02",
+        "series_name": "Show",
+        "season_number": 1,
+        "episode_number": 2,
+        "episode_key": "show\n1\n2",
+        "file_size_bytes": 2000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796200000000040
+      }
+    },
+    {
+      "op": "check",
+      "sql": "SELECT COUNT(*) FROM transcript_segment_search WHERE media_id = '66666666-6666-4666-8666-000000000022'",
+      "expect": {
+        "rows": [
+          [
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_matches",
+      "parameters": {
+        "fts_query": "\"cafe\"*",
+        "limit": 10
+      },
+      "select": [
+        "media_id"
+      ],
+      "expect": {
+        "rows": []
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_words",
+      "parameters": {
+        "prefix": "gul",
+        "limit": 10
+      },
+      "select": [
+        "word",
+        "lines"
+      ],
+      "expect": {
+        "rows": []
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_words",
+      "parameters": {
+        "prefix": "caf",
+        "limit": 10
+      },
+      "select": [
+        "word",
+        "lines"
+      ],
+      "expect": {
+        "rows": []
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_words",
+      "parameters": {
+        "prefix": "fe",
+        "limit": 10
+      },
+      "select": [
+        "word",
+        "lines"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "ferry",
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "checks": []
+}

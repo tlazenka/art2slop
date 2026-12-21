@@ -1,0 +1,826 @@
+{
+  "description": "Suggestions from the log, run by scripts/television_wrapped.py and Art2SlopWrappedTests: what to resume, the next episode, frecency around this time of day, what has been played, earlier searches, and affinities when nothing follows anything. Events record no origin, as before origins were logged, so every start counts as chosen. All local times are at UTC-7.",
+  "events": [
+    {
+      "local": "2025-12-01 21:00:00",
+      "utc_offset": -25200,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 4
+      }
+    },
+    {
+      "local": "2026-03-01 12:00:00",
+      "utc_offset": -25200,
+      "name": "filter_apply",
+      "parameters": {
+        "filter_name": "another app"
+      }
+    },
+    {
+      "local": "2026-03-09 22:10:00",
+      "utc_offset": -25200,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 1
+      }
+    },
+    {
+      "local": "2026-03-09 22:32:00",
+      "utc_offset": -25200,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 1,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-03-09 22:32:00",
+      "utc_offset": -25200,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 1
+      }
+    },
+    {
+      "local": "2026-03-10 22:15:00",
+      "utc_offset": -25200,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 2
+      }
+    },
+    {
+      "local": "2026-03-10 22:37:00",
+      "utc_offset": -25200,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 2,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-03-10 22:37:00",
+      "utc_offset": -25200,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 2
+      }
+    },
+    {
+      "local": "2026-03-11 22:20:00",
+      "utc_offset": -25200,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 3
+      }
+    },
+    {
+      "local": "2026-03-11 22:30:00",
+      "utc_offset": -25200,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 3,
+        "seconds": 600,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-03-01 14:00:00",
+      "utc_offset": -25200,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Parks and Recreation",
+        "season": 2,
+        "episode": 5
+      }
+    },
+    {
+      "local": "2026-03-01 14:22:00",
+      "utc_offset": -25200,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Parks and Recreation",
+        "season": 2,
+        "episode": 5
+      }
+    },
+    {
+      "local": "2026-03-08 23:05:00",
+      "utc_offset": -25200,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds"
+      }
+    },
+    {
+      "local": "2026-03-09 00:05:00",
+      "utc_offset": -25200,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "seconds": 3600
+      }
+    },
+    {
+      "local": "2026-03-09 00:05:00",
+      "utc_offset": -25200,
+      "name": "media_finished",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds"
+      }
+    },
+    {
+      "local": "2026-03-10 23:10:00",
+      "utc_offset": -25200,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds"
+      }
+    },
+    {
+      "local": "2026-03-10 23:40:00",
+      "utc_offset": -25200,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "seconds": 1800
+      }
+    },
+    {
+      "local": "2026-02-01 09:00:00",
+      "utc_offset": -25200,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "video",
+        "media_title": "Clip"
+      }
+    },
+    {
+      "local": "2026-02-01 09:00:30",
+      "utc_offset": -25200,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "video",
+        "media_title": "Clip",
+        "seconds": 30
+      }
+    },
+    {
+      "local": "2026-03-09 21:00:00",
+      "utc_offset": -25200,
+      "name": "search",
+      "parameters": {
+        "search_term": "Office",
+        "source": "search_field",
+        "result_count": 3,
+        "transcript_result_count": 0
+      }
+    },
+    {
+      "local": "2026-03-10 21:00:00",
+      "utc_offset": -25200,
+      "name": "search",
+      "parameters": {
+        "search_term": "office ",
+        "source": "search_field",
+        "result_count": 0,
+        "transcript_result_count": 2
+      }
+    },
+    {
+      "local": "2026-03-05 20:00:00",
+      "utc_offset": -25200,
+      "name": "search",
+      "parameters": {
+        "search_term": "harbor",
+        "source": "search_field"
+      }
+    },
+    {
+      "local": "2026-03-06 20:00:00",
+      "utc_offset": -25200,
+      "name": "search",
+      "parameters": {
+        "search_term": "   ",
+        "source": "search_field"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "watch at 22:30",
+      "start": {
+        "at": "2026-01-11 22:30:00",
+        "offset": -25200
+      },
+      "end": {
+        "at": "2026-03-12 22:30:00",
+        "offset": -25200
+      },
+      "fallback_offset": -25200,
+      "today": "2026-03-12",
+      "limit": 5,
+      "expected": {
+        "suggest_watch": [
+          {
+            "reason": "resume",
+            "item_type": "episode",
+            "series_name": "The Office",
+            "season": 1,
+            "episode": 3,
+            "media_title": null,
+            "media_kind": "video",
+            "last_at": {
+              "at": "2026-03-11 22:20:00",
+              "offset": -25200
+            },
+            "finished": 0
+          },
+          {
+            "reason": "resume",
+            "item_type": "file",
+            "series_name": null,
+            "season": null,
+            "episode": null,
+            "media_title": "Rain Sounds",
+            "media_kind": "audio",
+            "last_at": {
+              "at": "2026-03-10 23:10:00",
+              "offset": -25200
+            },
+            "finished": 0
+          },
+          {
+            "reason": "resume",
+            "item_type": "file",
+            "series_name": null,
+            "season": null,
+            "episode": null,
+            "media_title": "Clip",
+            "media_kind": "video",
+            "last_at": {
+              "at": "2026-02-01 09:00:00",
+              "offset": -25200
+            },
+            "finished": 0
+          },
+          {
+            "reason": "next",
+            "item_type": "episode",
+            "series_name": "The Office",
+            "season": 1,
+            "episode": 2,
+            "media_title": null,
+            "media_kind": null,
+            "last_at": {
+              "at": "2026-03-10 22:37:00",
+              "offset": -25200
+            },
+            "finished": 1
+          },
+          {
+            "reason": "next",
+            "item_type": "episode",
+            "series_name": "Parks and Recreation",
+            "season": 2,
+            "episode": 5,
+            "media_title": null,
+            "media_kind": null,
+            "last_at": {
+              "at": "2026-03-01 14:22:00",
+              "offset": -25200
+            },
+            "finished": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "one of each",
+      "start": {
+        "at": "2026-01-11 22:30:00",
+        "offset": -25200
+      },
+      "end": {
+        "at": "2026-03-12 22:30:00",
+        "offset": -25200
+      },
+      "fallback_offset": -25200,
+      "today": "2026-03-12",
+      "limit": 1,
+      "expected": {
+        "suggest_watch": [
+          {
+            "reason": "resume",
+            "item_type": "episode",
+            "series_name": "The Office",
+            "season": 1,
+            "episode": 3,
+            "media_title": null,
+            "media_kind": "video",
+            "last_at": {
+              "at": "2026-03-11 22:20:00",
+              "offset": -25200
+            },
+            "finished": 0
+          },
+          {
+            "reason": "next",
+            "item_type": "episode",
+            "series_name": "The Office",
+            "season": 1,
+            "episode": 2,
+            "media_title": null,
+            "media_kind": null,
+            "last_at": {
+              "at": "2026-03-10 22:37:00",
+              "offset": -25200
+            },
+            "finished": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "played over all time",
+      "start": null,
+      "end": null,
+      "fallback_offset": -25200,
+      "today": "2026-03-12",
+      "limit": 100,
+      "expected": {
+        "suggest_played": [
+          {
+            "item_type": "episode",
+            "series_name": "The Office",
+            "media_title": null,
+            "last_at": {
+              "at": "2026-03-11 22:30:00",
+              "offset": -25200
+            }
+          },
+          {
+            "item_type": "file",
+            "series_name": null,
+            "media_title": "Rain Sounds",
+            "last_at": {
+              "at": "2026-03-10 23:40:00",
+              "offset": -25200
+            }
+          },
+          {
+            "item_type": "episode",
+            "series_name": "Parks and Recreation",
+            "media_title": null,
+            "last_at": {
+              "at": "2026-03-01 14:00:00",
+              "offset": -25200
+            }
+          },
+          {
+            "item_type": "file",
+            "series_name": null,
+            "media_title": "Clip",
+            "last_at": {
+              "at": "2026-02-01 09:00:30",
+              "offset": -25200
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "searches",
+      "start": {
+        "at": "2025-12-12 22:30:00",
+        "offset": -25200
+      },
+      "end": {
+        "at": "2026-03-12 22:30:00",
+        "offset": -25200
+      },
+      "fallback_offset": -25200,
+      "today": "2026-03-12",
+      "limit": 50,
+      "expected": {
+        "suggest_searches": [
+          {
+            "term": "office",
+            "uses": 2,
+            "last_used_at": {
+              "at": "2026-03-10 21:00:00",
+              "offset": -25200
+            },
+            "found_said": 1
+          },
+          {
+            "term": "harbor",
+            "uses": 1,
+            "last_used_at": {
+              "at": "2026-03-05 20:00:00",
+              "offset": -25200
+            },
+            "found_said": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "frecency at 22:30: three nights of The Office around now, and Rain Sounds",
+      "start": {
+        "at": "2025-09-13 22:30:00",
+        "offset": -25200
+      },
+      "end": {
+        "at": "2026-03-12 22:30:00",
+        "offset": -25200
+      },
+      "fallback_offset": -25200,
+      "today": "2026-03-12",
+      "limit": 5,
+      "expected": {
+        "suggest_frecency": [
+          {
+            "item_type": "series",
+            "item_name": "The Office",
+            "media_kind": null,
+            "score": 305,
+            "nearby": 0.9836065573770492,
+            "starts": 4,
+            "days": 4,
+            "last_at": {
+              "at": "2026-03-11 22:20:00",
+              "offset": -25200
+            },
+            "season": 1,
+            "episode": 3,
+            "finished": 0
+          },
+          {
+            "item_type": "file",
+            "item_name": "Rain Sounds",
+            "media_kind": "audio",
+            "score": 200,
+            "nearby": 1.0,
+            "starts": 2,
+            "days": 2,
+            "last_at": {
+              "at": "2026-03-10 23:10:00",
+              "offset": -25200
+            },
+            "season": null,
+            "episode": null,
+            "finished": null
+          },
+          {
+            "item_type": "series",
+            "item_name": "Parks and Recreation",
+            "media_kind": null,
+            "score": 14,
+            "nearby": 0,
+            "starts": 1,
+            "days": 1,
+            "last_at": {
+              "at": "2026-03-01 14:00:00",
+              "offset": -25200
+            },
+            "season": 2,
+            "episode": 5,
+            "finished": 1
+          },
+          {
+            "item_type": "file",
+            "item_name": "Clip",
+            "media_kind": "video",
+            "score": 6,
+            "nearby": 0,
+            "starts": 1,
+            "days": 1,
+            "last_at": {
+              "at": "2026-02-01 09:00:00",
+              "offset": -25200
+            },
+            "season": null,
+            "episode": null,
+            "finished": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "frecency, the best two",
+      "start": {
+        "at": "2025-09-13 22:30:00",
+        "offset": -25200
+      },
+      "end": {
+        "at": "2026-03-12 22:30:00",
+        "offset": -25200
+      },
+      "fallback_offset": -25200,
+      "today": "2026-03-12",
+      "limit": 2,
+      "expected": {
+        "suggest_frecency": [
+          {
+            "item_type": "series",
+            "item_name": "The Office",
+            "media_kind": null,
+            "score": 305,
+            "nearby": 0.9836065573770492,
+            "starts": 4,
+            "days": 4,
+            "last_at": {
+              "at": "2026-03-11 22:20:00",
+              "offset": -25200
+            },
+            "season": 1,
+            "episode": 3,
+            "finished": 0
+          },
+          {
+            "item_type": "file",
+            "item_name": "Rain Sounds",
+            "media_kind": "audio",
+            "score": 200,
+            "nearby": 1.0,
+            "starts": 2,
+            "days": 2,
+            "last_at": {
+              "at": "2026-03-10 23:10:00",
+              "offset": -25200
+            },
+            "season": null,
+            "episode": null,
+            "finished": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "frecency at 23:59: Rain Sounds is the one around now, and a start is four days old",
+      "start": {
+        "at": "2025-09-13 23:59:00",
+        "offset": -25200
+      },
+      "end": {
+        "at": "2026-03-12 23:59:00",
+        "offset": -25200
+      },
+      "fallback_offset": -25200,
+      "today": "2026-03-12",
+      "limit": 5,
+      "expected": {
+        "suggest_frecency": [
+          {
+            "item_type": "file",
+            "item_name": "Rain Sounds",
+            "media_kind": "audio",
+            "score": 170,
+            "nearby": 1.0,
+            "starts": 2,
+            "days": 2,
+            "last_at": {
+              "at": "2026-03-10 23:10:00",
+              "offset": -25200
+            },
+            "season": null,
+            "episode": null,
+            "finished": null
+          },
+          {
+            "item_type": "series",
+            "item_name": "The Office",
+            "media_kind": null,
+            "score": 152,
+            "nearby": 0,
+            "starts": 4,
+            "days": 4,
+            "last_at": {
+              "at": "2026-03-11 22:20:00",
+              "offset": -25200
+            },
+            "season": 1,
+            "episode": 3,
+            "finished": 0
+          },
+          {
+            "item_type": "series",
+            "item_name": "Parks and Recreation",
+            "media_kind": null,
+            "score": 14,
+            "nearby": 0,
+            "starts": 1,
+            "days": 1,
+            "last_at": {
+              "at": "2026-03-01 14:00:00",
+              "offset": -25200
+            },
+            "season": 2,
+            "episode": 5,
+            "finished": 1
+          },
+          {
+            "item_type": "file",
+            "item_name": "Clip",
+            "media_kind": "video",
+            "score": 6,
+            "nearby": 0,
+            "starts": 1,
+            "days": 1,
+            "last_at": {
+              "at": "2026-02-01 09:00:00",
+              "offset": -25200
+            },
+            "season": null,
+            "episode": null,
+            "finished": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "frecency at 00:05: within an hour across midnight",
+      "start": {
+        "at": "2025-09-14 00:05:00",
+        "offset": -25200
+      },
+      "end": {
+        "at": "2026-03-13 00:05:00",
+        "offset": -25200
+      },
+      "fallback_offset": -25200,
+      "today": "2026-03-13",
+      "limit": 5,
+      "expected": {
+        "suggest_frecency": [
+          {
+            "item_type": "file",
+            "item_name": "Rain Sounds",
+            "media_kind": "audio",
+            "score": 170,
+            "nearby": 1.0,
+            "starts": 2,
+            "days": 2,
+            "last_at": {
+              "at": "2026-03-10 23:10:00",
+              "offset": -25200
+            },
+            "season": null,
+            "episode": null,
+            "finished": null
+          },
+          {
+            "item_type": "series",
+            "item_name": "The Office",
+            "media_kind": null,
+            "score": 152,
+            "nearby": 0,
+            "starts": 4,
+            "days": 4,
+            "last_at": {
+              "at": "2026-03-11 22:20:00",
+              "offset": -25200
+            },
+            "season": 1,
+            "episode": 3,
+            "finished": 0
+          },
+          {
+            "item_type": "series",
+            "item_name": "Parks and Recreation",
+            "media_kind": null,
+            "score": 14,
+            "nearby": 0,
+            "starts": 1,
+            "days": 1,
+            "last_at": {
+              "at": "2026-03-01 14:00:00",
+              "offset": -25200
+            },
+            "season": 2,
+            "episode": 5,
+            "finished": 1
+          },
+          {
+            "item_type": "file",
+            "item_name": "Clip",
+            "media_kind": "video",
+            "score": 6,
+            "nearby": 0,
+            "starts": 1,
+            "days": 1,
+            "last_at": {
+              "at": "2026-02-01 09:00:00",
+              "offset": -25200
+            },
+            "season": null,
+            "episode": null,
+            "finished": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "affinities: one item a session, so nothing follows anything yet",
+      "start": {
+        "at": "2025-09-13 22:30:00",
+        "offset": -25200
+      },
+      "end": {
+        "at": "2026-03-12 22:30:00",
+        "offset": -25200
+      },
+      "fallback_offset": -25200,
+      "today": "2026-03-12",
+      "limit": 5,
+      "expected": {
+        "suggest_affinities": [
+          {
+            "kind": "thin",
+            "item_type": "series",
+            "item_name": "The Office",
+            "score": 0,
+            "because_type": null,
+            "because_name": null,
+            "because_kind": null,
+            "support": 0,
+            "confidence": 0,
+            "lift": 0,
+            "season": null,
+            "episode": null,
+            "finished": null,
+            "last_at": {
+              "at": "2026-03-11 22:20:00",
+              "offset": -25200
+            }
+          },
+          {
+            "kind": "thin",
+            "item_type": "file",
+            "item_name": "Rain Sounds",
+            "score": 0,
+            "because_type": null,
+            "because_name": null,
+            "because_kind": null,
+            "support": 0,
+            "confidence": 0,
+            "lift": 0,
+            "season": null,
+            "episode": null,
+            "finished": null,
+            "last_at": {
+              "at": "2026-03-10 23:10:00",
+              "offset": -25200
+            }
+          },
+          {
+            "kind": "thin",
+            "item_type": "series",
+            "item_name": "Parks and Recreation",
+            "score": 0,
+            "because_type": null,
+            "because_name": null,
+            "because_kind": null,
+            "support": 0,
+            "confidence": 0,
+            "lift": 0,
+            "season": null,
+            "episode": null,
+            "finished": null,
+            "last_at": {
+              "at": "2026-03-01 14:00:00",
+              "offset": -25200
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

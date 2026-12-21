@@ -1,0 +1,25 @@
+{
+  "description": "integer.",
+  "valid": false,
+  "document": {
+    "version": 1,
+    "order": {
+      "mode": "in_order",
+      "resumeFromSavedPosition": true
+    },
+    "stop": {
+      "afterItems": 2.5,
+      "finishCurrentItem": false,
+      "extendOnInteraction": true
+    },
+    "fade": {
+      "enabled": false,
+      "durationSeconds": 60
+    },
+    "repeat": "playlist",
+    "display": {
+      "mode": "video",
+      "keepScreenAwake": true
+    }
+  }
+}

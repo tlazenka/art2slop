@@ -1,6 +1,22 @@
-GET     /                      muttniks.controllers.SsrController.index(page: Int ?= 1)
-GET     /health                muttniks.controllers.HealthController.health
-GET     /pets/:id              muttniks.controllers.PetController.get(id: Long)
-POST    /pets/:id/likes        muttniks.controllers.LikeController.create(id: Long)
+GET     /health              muttniks.controllers.HealthController.health
 
-GET     /assets/*file          controllers.Assets.versioned(path="/public", file: Asset)
+# Native API requires explicit bearer credentials. No session cookies are accepted.
++ nocsrf
+POST    /v1/auth/token       muttniks.controllers.CloudController.issue
++ nocsrf
+POST    /v1/profile          muttniks.controllers.CloudController.profile
++ nocsrf
+POST    /v1/events           muttniks.controllers.CloudController.events
++ nocsrf
+POST    /v1/media            muttniks.controllers.CloudController.media
++ nocsrf
+POST    /v1/transcript       muttniks.controllers.CloudController.transcript
++ nocsrf
+POST    /v1/recommendations  muttniks.controllers.CloudController.recommendations
++ nocsrf
+POST    /v1/signout          muttniks.controllers.CloudController.signout
+
+GET     /dashboard           muttniks.controllers.DashboardController.index
+POST    /dashboard/query     muttniks.controllers.DashboardController.query
+GET     /dashboard/changes   muttniks.controllers.DashboardController.changes
+GET     /dashboard/live.js   controllers.Assets.at(path="/public", file="javascripts/dashboard.js")

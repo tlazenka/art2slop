@@ -1,0 +1,747 @@
+{
+  "description": "art2slop Wrapped: shared by scripts/television_wrapped.py and Art2SlopWrappedTests. An event's occurred_at is its local time minus utc_offset; utc_offset is also recorded in its parameters unless record_offset is false. A start or end of {at, offset} is that local time; null is all time. Expected rows list every column of the query, in any order.",
+  "events": [
+    {
+      "local": "2025-12-30 22:10:00",
+      "utc_offset": -28800,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 1
+      }
+    },
+    {
+      "local": "2025-12-30 22:35:00",
+      "utc_offset": -28800,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 1,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2025-12-30 22:35:00",
+      "utc_offset": -28800,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 1
+      }
+    },
+    {
+      "local": "2025-12-30 22:35:00",
+      "utc_offset": -28800,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 2
+      }
+    },
+    {
+      "local": "2025-12-30 22:50:00",
+      "utc_offset": -28800,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 2,
+        "seconds": 900,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2025-12-31 21:00:00",
+      "utc_offset": -28800,
+      "name": "search",
+      "parameters": {
+        "search_term": "office",
+        "source": "search_field"
+      },
+      "record_offset": false
+    },
+    {
+      "local": "2026-01-02 23:40:00",
+      "utc_offset": -28800,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Parks and Recreation",
+        "season": 1,
+        "episode": 1
+      }
+    },
+    {
+      "local": "2026-01-03 00:05:00",
+      "utc_offset": -28800,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Parks and Recreation",
+        "season": 1,
+        "episode": 1,
+        "seconds": 1500,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-01-03 00:05:00",
+      "utc_offset": -28800,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Parks and Recreation",
+        "season": 1,
+        "episode": 1
+      }
+    },
+    {
+      "local": "2026-01-03 00:06:00",
+      "utc_offset": -28800,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 3
+      }
+    },
+    {
+      "local": "2026-01-03 00:30:00",
+      "utc_offset": -28800,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 3,
+        "seconds": 1440,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-01-03 00:30:00",
+      "utc_offset": -28800,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 3
+      }
+    },
+    {
+      "local": "2026-01-03 00:31:00",
+      "utc_offset": -28800,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 4
+      }
+    },
+    {
+      "local": "2026-01-03 00:55:00",
+      "utc_offset": -28800,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 4,
+        "seconds": 1440,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-01-03 00:56:00",
+      "utc_offset": -28800,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 5
+      }
+    },
+    {
+      "local": "2026-01-03 01:10:00",
+      "utc_offset": -28800,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 5,
+        "seconds": 840,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-01-03 08:00:00",
+      "utc_offset": -28800,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds"
+      }
+    },
+    {
+      "local": "2026-01-03 08:30:00",
+      "utc_offset": -28800,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "seconds": 1800
+      }
+    },
+    {
+      "local": "2026-01-03 08:30:00",
+      "utc_offset": -28800,
+      "name": "media_finished",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds"
+      }
+    },
+    {
+      "local": "2026-01-04 21:15:00",
+      "utc_offset": -28800,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "video",
+        "media_title": "IMG_0042"
+      }
+    },
+    {
+      "local": "2026-01-04 21:16:00",
+      "utc_offset": -28800,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "video",
+        "media_title": "IMG_0042",
+        "seconds": 60
+      }
+    },
+    {
+      "local": "2026-01-04 21:16:00",
+      "utc_offset": -28800,
+      "name": "media_finished",
+      "parameters": {
+        "media_kind": "video",
+        "media_title": "IMG_0042"
+      }
+    },
+    {
+      "local": "2026-01-04 21:20:00",
+      "utc_offset": -28800,
+      "name": "search",
+      "parameters": {
+        "search_term": "Office ",
+        "source": "search_field"
+      }
+    },
+    {
+      "local": "2026-01-04 21:21:00",
+      "utc_offset": -28800,
+      "name": "search",
+      "parameters": {
+        "search_term": "office",
+        "source": "search_field"
+      }
+    },
+    {
+      "local": "2026-01-04 21:22:00",
+      "utc_offset": -28800,
+      "name": "search",
+      "parameters": {
+        "search_term": "Parks",
+        "source": "search_field"
+      }
+    },
+    {
+      "local": "2026-03-10 22:00:00",
+      "utc_offset": -25200,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Parks and Recreation",
+        "season": 1,
+        "episode": 2
+      }
+    },
+    {
+      "local": "2026-03-10 22:20:00",
+      "utc_offset": -25200,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Parks and Recreation",
+        "season": 1,
+        "episode": 2,
+        "seconds": 1200,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-03-11 23:30:00",
+      "utc_offset": -25200,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds"
+      }
+    },
+    {
+      "local": "2026-03-12 00:30:00",
+      "utc_offset": -25200,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "seconds": 3600
+      }
+    },
+    {
+      "local": "2026-01-03 12:00:00",
+      "utc_offset": -28800,
+      "name": "filter_apply",
+      "parameters": {
+        "filter_name": "unrelated"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "2026",
+      "start": {
+        "at": "2026-01-01 00:00:00",
+        "offset": -28800
+      },
+      "end": {
+        "at": "2027-01-01 00:00:00",
+        "offset": -28800
+      },
+      "fallback_offset": -28800,
+      "today": "2026-03-12",
+      "limit": 5,
+      "expected": {
+        "wrapped_summary": [
+          {
+            "plays": 8,
+            "episode_plays": 5,
+            "file_plays": 3,
+            "finishes": 4,
+            "watched_seconds": 6480,
+            "listened_seconds": 5400,
+            "series": 2,
+            "searches": 3,
+            "first_played_at": {
+              "at": "2026-01-02 23:40:00",
+              "offset": -28800
+            },
+            "last_played_at": {
+              "at": "2026-03-11 23:30:00",
+              "offset": -25200
+            }
+          }
+        ],
+        "wrapped_top_series": [
+          {
+            "series_name": "The Office",
+            "plays": 3,
+            "finishes": 1,
+            "seconds": 3720
+          },
+          {
+            "series_name": "Parks and Recreation",
+            "plays": 2,
+            "finishes": 1,
+            "seconds": 2700
+          }
+        ],
+        "wrapped_top_titles": [
+          {
+            "title": "Rain Sounds",
+            "item_type": "file",
+            "series_name": null,
+            "season": null,
+            "episode": null,
+            "media_kind": "audio",
+            "plays": 2,
+            "finishes": 1,
+            "seconds": 5400
+          },
+          {
+            "title": "Parks and Recreation S01E01",
+            "item_type": "episode",
+            "series_name": "Parks and Recreation",
+            "season": 1,
+            "episode": 1,
+            "media_kind": "video",
+            "plays": 1,
+            "finishes": 1,
+            "seconds": 1500
+          },
+          {
+            "title": "The Office S01E03",
+            "item_type": "episode",
+            "series_name": "The Office",
+            "season": 1,
+            "episode": 3,
+            "media_kind": "video",
+            "plays": 1,
+            "finishes": 1,
+            "seconds": 1440
+          },
+          {
+            "title": "The Office S01E04",
+            "item_type": "episode",
+            "series_name": "The Office",
+            "season": 1,
+            "episode": 4,
+            "media_kind": "video",
+            "plays": 1,
+            "finishes": 0,
+            "seconds": 1440
+          },
+          {
+            "title": "Parks and Recreation S01E02",
+            "item_type": "episode",
+            "series_name": "Parks and Recreation",
+            "season": 1,
+            "episode": 2,
+            "media_kind": "video",
+            "plays": 1,
+            "finishes": 0,
+            "seconds": 1200
+          }
+        ],
+        "wrapped_streaks": [
+          {
+            "active_days": 6,
+            "longest_streak_days": 3,
+            "longest_streak_start": "2026-03-10",
+            "longest_streak_end": "2026-03-12",
+            "current_streak_days": 3
+          }
+        ],
+        "wrapped_bedtime": [
+          {
+            "late_nights": 4,
+            "late_plays": 7,
+            "usual_bedtime_minute": 1365,
+            "favourite_hour": 0,
+            "favourite_hour_plays": 3
+          }
+        ],
+        "wrapped_binges": [
+          {
+            "series_name": "The Office",
+            "episodes": 3,
+            "started_at": {
+              "at": "2026-01-03 00:06:00",
+              "offset": -28800
+            },
+            "last_started_at": {
+              "at": "2026-01-03 00:56:00",
+              "offset": -28800
+            }
+          }
+        ],
+        "wrapped_top_searches": [
+          {
+            "term": "office",
+            "uses": 2,
+            "last_used_at": {
+              "at": "2026-01-04 21:21:00",
+              "offset": -28800
+            }
+          },
+          {
+            "term": "Parks",
+            "uses": 1,
+            "last_used_at": {
+              "at": "2026-01-04 21:22:00",
+              "offset": -28800
+            }
+          }
+        ],
+        "wrapped_series_pairs": [
+          {
+            "from_series": "Parks and Recreation",
+            "to_series": "The Office",
+            "transitions": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "2025",
+      "start": {
+        "at": "2025-01-01 00:00:00",
+        "offset": -28800
+      },
+      "end": {
+        "at": "2026-01-01 00:00:00",
+        "offset": -28800
+      },
+      "fallback_offset": -28800,
+      "today": "2026-03-12",
+      "limit": 5,
+      "expected": {
+        "wrapped_summary": [
+          {
+            "plays": 2,
+            "episode_plays": 2,
+            "file_plays": 0,
+            "finishes": 1,
+            "watched_seconds": 2220,
+            "listened_seconds": 0,
+            "series": 1,
+            "searches": 1,
+            "first_played_at": {
+              "at": "2025-12-30 22:10:00",
+              "offset": -28800
+            },
+            "last_played_at": {
+              "at": "2025-12-30 22:35:00",
+              "offset": -28800
+            }
+          }
+        ],
+        "wrapped_top_series": [
+          {
+            "series_name": "The Office",
+            "plays": 2,
+            "finishes": 1,
+            "seconds": 2220
+          }
+        ],
+        "wrapped_top_titles": [
+          {
+            "title": "The Office S01E01",
+            "item_type": "episode",
+            "series_name": "The Office",
+            "season": 1,
+            "episode": 1,
+            "media_kind": "video",
+            "plays": 1,
+            "finishes": 1,
+            "seconds": 1320
+          },
+          {
+            "title": "The Office S01E02",
+            "item_type": "episode",
+            "series_name": "The Office",
+            "season": 1,
+            "episode": 2,
+            "media_kind": "video",
+            "plays": 1,
+            "finishes": 0,
+            "seconds": 900
+          }
+        ],
+        "wrapped_streaks": [
+          {
+            "active_days": 1,
+            "longest_streak_days": 1,
+            "longest_streak_start": "2025-12-30",
+            "longest_streak_end": "2025-12-30",
+            "current_streak_days": 0
+          }
+        ],
+        "wrapped_bedtime": [
+          {
+            "late_nights": 1,
+            "late_plays": 2,
+            "usual_bedtime_minute": 1330,
+            "favourite_hour": 22,
+            "favourite_hour_plays": 2
+          }
+        ],
+        "wrapped_binges": [
+          {
+            "series_name": "The Office",
+            "episodes": 2,
+            "started_at": {
+              "at": "2025-12-30 22:10:00",
+              "offset": -28800
+            },
+            "last_started_at": {
+              "at": "2025-12-30 22:35:00",
+              "offset": -28800
+            }
+          }
+        ],
+        "wrapped_top_searches": [
+          {
+            "term": "office",
+            "uses": 1,
+            "last_used_at": {
+              "at": "2025-12-31 21:00:00",
+              "offset": -28800
+            }
+          }
+        ],
+        "wrapped_series_pairs": []
+      }
+    },
+    {
+      "name": "all time",
+      "start": null,
+      "end": null,
+      "fallback_offset": -28800,
+      "today": "2026-03-12",
+      "limit": 5,
+      "expected": {
+        "wrapped_years": [
+          {
+            "year": 2026
+          },
+          {
+            "year": 2025
+          }
+        ],
+        "wrapped_summary": [
+          {
+            "plays": 10,
+            "episode_plays": 7,
+            "file_plays": 3,
+            "finishes": 5,
+            "watched_seconds": 8700,
+            "listened_seconds": 5400,
+            "series": 2,
+            "searches": 4,
+            "first_played_at": {
+              "at": "2025-12-30 22:10:00",
+              "offset": -28800
+            },
+            "last_played_at": {
+              "at": "2026-03-11 23:30:00",
+              "offset": -25200
+            }
+          }
+        ],
+        "wrapped_streaks": [
+          {
+            "active_days": 7,
+            "longest_streak_days": 3,
+            "longest_streak_start": "2026-03-10",
+            "longest_streak_end": "2026-03-12",
+            "current_streak_days": 3
+          }
+        ],
+        "wrapped_bedtime": [
+          {
+            "late_nights": 5,
+            "late_plays": 9,
+            "usual_bedtime_minute": 1330,
+            "favourite_hour": 0,
+            "favourite_hour_plays": 3
+          }
+        ],
+        "wrapped_binges": [
+          {
+            "series_name": "The Office",
+            "episodes": 3,
+            "started_at": {
+              "at": "2026-01-03 00:06:00",
+              "offset": -28800
+            },
+            "last_started_at": {
+              "at": "2026-01-03 00:56:00",
+              "offset": -28800
+            }
+          },
+          {
+            "series_name": "The Office",
+            "episodes": 2,
+            "started_at": {
+              "at": "2025-12-30 22:10:00",
+              "offset": -28800
+            },
+            "last_started_at": {
+              "at": "2025-12-30 22:35:00",
+              "offset": -28800
+            }
+          }
+        ],
+        "wrapped_top_searches": [
+          {
+            "term": "office",
+            "uses": 3,
+            "last_used_at": {
+              "at": "2026-01-04 21:21:00",
+              "offset": -28800
+            }
+          },
+          {
+            "term": "Parks",
+            "uses": 1,
+            "last_used_at": {
+              "at": "2026-01-04 21:22:00",
+              "offset": -28800
+            }
+          }
+        ],
+        "wrapped_series_pairs": [
+          {
+            "from_series": "Parks and Recreation",
+            "to_series": "The Office",
+            "transitions": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "a year with nothing",
+      "start": {
+        "at": "2024-01-01 00:00:00",
+        "offset": -28800
+      },
+      "end": {
+        "at": "2025-01-01 00:00:00",
+        "offset": -28800
+      },
+      "fallback_offset": -28800,
+      "today": "2026-03-12",
+      "limit": 5,
+      "expected": {
+        "wrapped_years": [],
+        "wrapped_summary": [
+          {
+            "plays": 0,
+            "episode_plays": 0,
+            "file_plays": 0,
+            "finishes": 0,
+            "watched_seconds": 0,
+            "listened_seconds": 0,
+            "series": 0,
+            "searches": 0,
+            "first_played_at": null,
+            "last_played_at": null
+          }
+        ],
+        "wrapped_top_series": [],
+        "wrapped_top_titles": [],
+        "wrapped_streaks": [
+          {
+            "active_days": 0,
+            "longest_streak_days": 0,
+            "longest_streak_start": null,
+            "longest_streak_end": null,
+            "current_streak_days": 0
+          }
+        ],
+        "wrapped_bedtime": [
+          {
+            "late_nights": 0,
+            "late_plays": 0,
+            "usual_bedtime_minute": null,
+            "favourite_hour": null,
+            "favourite_hour_plays": 0
+          }
+        ],
+        "wrapped_binges": [],
+        "wrapped_top_searches": [],
+        "wrapped_series_pairs": []
+      }
+    }
+  ]
+}

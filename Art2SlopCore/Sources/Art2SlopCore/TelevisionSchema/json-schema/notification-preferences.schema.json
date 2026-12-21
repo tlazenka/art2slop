@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:televisionblaster:notification-preferences:1",
+  "title": "NotificationPreferences",
+  "description": "Which fun local notifications may be scheduled. The category enum is the single source for the notification_category lookup rows. Stored as a settings_document.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "enabled", "categories", "quietHours", "maxPerDay"],
+  "properties": {
+    "version": {
+      "const": 1,
+      "x-ui": { "version": 1, "control": "hidden", "label": "Version" }
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "x-ui": { "version": 1, "control": "toggle", "label": "Allow notifications" }
+    },
+    "categories": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/category" },
+      "uniqueItems": true,
+      "default": ["bedtime_nudge", "streak", "sleep_insight", "transcript_fun_fact", "new_media_ready", "wrapped_ready"],
+      "x-ui": {
+        "version": 1,
+        "control": "multiPicker",
+        "label": "Kinds",
+        "optionLabels": {
+          "bedtime_nudge": "Bedtime nudges",
+          "streak": "Streaks",
+          "sleep_insight": "Sleep insights",
+          "transcript_fun_fact": "Fun facts from your videos",
+          "new_media_ready": "New videos ready",
+          "wrapped_ready": "Wrapped"
+        },
+        "visibleWhen": { "pointer": "/enabled", "equals": true }
+      }
+    },
+    "quietHours": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "description": "No notification is delivered from start (inclusive) to end (exclusive). start equal to end disables quiet hours.",
+      "properties": {
+        "start": {
+          "$ref": "urn:televisionblaster:common:1#/$defs/timeOfDay",
+          "x-ui": { "version": 1, "control": "timeOfDay", "label": "Quiet from" }
+        },
+        "end": {
+          "$ref": "urn:televisionblaster:common:1#/$defs/timeOfDay",
+          "x-ui": { "version": 1, "control": "timeOfDay", "label": "Quiet until" }
+        }
+      },
+      "default": { "start": { "hour": 0, "minute": 0 }, "end": { "hour": 7, "minute": 0 } }
+    },
+    "maxPerDay": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6,
+      "default": 2,
+      "x-ui": { "version": 1, "control": "stepper", "label": "At most", "unit": "per day", "step": 1 }
+    }
+  },
+  "$defs": {
+    "category": {
+      "enum": ["bedtime_nudge", "streak", "sleep_insight", "transcript_fun_fact", "new_media_ready", "wrapped_ready"]
+    }
+  },
+  "x-ui": {
+    "version": 1,
+    "kind": "form",
+    "title": "Notifications",
+    "presentation": "push",
+    "sections": [
+      { "id": "general", "title": "Notifications", "fields": ["/enabled", "/categories", "/maxPerDay"] },
+      {
+        "id": "quiet",
+        "title": "Quiet Hours",
+        "fields": ["/quietHours/start", "/quietHours/end"],
+        "visibleWhen": { "pointer": "/enabled", "equals": true }
+      }
+    ]
+  }
+}

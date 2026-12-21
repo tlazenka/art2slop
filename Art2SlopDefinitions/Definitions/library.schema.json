@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tvblaster:library:1",
+  "title": "art2slop library",
+  "description": "The series, episodes and other media found in the app's Documents folder, with what AVFoundation found in each file, the details written from their transcripts and playback positions. Written by hand for now and read-only to the tooling; it is to be derived from the server's PostgreSQL schema later.",
+  "x-swift": {
+    "name": "Library",
+    "modelPrefix": "Library"
+  },
+  "$defs": {
+    "Series": {
+      "type": "object",
+      "description": "A television series with at least one episode in Documents.",
+      "additionalProperties": false,
+      "required": ["key", "seriesName"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "The series name folded to ignore case and diacritics. Episodes join their series by it.",
+          "x-unique": true
+        },
+        "seriesName": {
+          "type": "string",
+          "description": "The name as written in the first file found for the series."
+        },
+        "artworkUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The artwork of its earliest episode that has some."
+        },
+        "episodes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Episode" },
+          "default": [],
+          "description": "The series' episodes, in season and episode order.",
+          "x-relationship": {
+            "inverse": "series",
+            "deleteRule": "nullify",
+            "orderBy": ["seasonNumber", "episodeNumber"]
+          }
+        },
+        "currentEpisode": {
+          "$ref": "#/$defs/Episode",
+          "description": "The episode last selected in this series.",
+          "x-relationship": {
+            "inverse": "currentOfSeries",
+            "deleteRule": "nullify"
+          }
+        }
+      }
+    },
+    "Episode": {
+      "type": "object",
+      "description": "An episode-named video or audio file in Documents.",
+      "additionalProperties": false,
+      "required": ["identity", "seriesName", "seasonNumber", "episodeNumber", "localUrl"],
+      "properties": {
+        "identity": {
+          "type": "string",
+          "description": "Series key, season and episode, one per line: one record per episode, whatever its file is called.",
+          "x-unique": true
+        },
+        "seriesName": {
+          "type": "string",
+          "description": "The series name as written in this episode's file name."
+        },
+        "seasonNumber": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "episodeNumber": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "localUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The file in Documents. Finder or iTunes may replace it with another file for the same episode."
+        },
+        "timeWatched": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Seconds into the episode where playback resumes."
+        },
+        "probeStatus": {
+          "type": "string",
+          "enum": ["pending", "playable", "unsupported"],
+          "default": "pending",
+          "description": "What AVFoundation found when it last opened the file: pending until then, and again after the file changes."
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Seconds, from the probe."
+        },
+        "hasVideo": {
+          "type": "boolean",
+          "description": "Whether the probe found a video track. An episode can be audio only."
+        },
+        "fileSize": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Bytes, when the file was probed. A scan that finds another size probes it again."
+        },
+        "contentModifiedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The file's modification date when it was probed. A scan that finds another date probes it again."
+        },
+        "artworkUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "A frame from the video, saved in the app's Caches folder. Absent for audio, and until the probe."
+        },
+        "details": {
+          "$ref": "#/$defs/EpisodeDetails",
+          "description": "The details written from this episode's transcript.",
+          "x-relationship": {
+            "inverse": "episode",
+            "deleteRule": "cascade"
+          }
+        }
+      }
+    },
+    "EpisodeDetails": {
+      "type": "object",
+      "description": "What is written from an episode's transcript on the device. Art2SlopCore's store keeps the originals; this is their copy for the screens.",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "A title from Apple Intelligence, where it is available."
+        },
+        "summary": {
+          "type": "string",
+          "description": "A few sentences on what happens or is said: from Apple Intelligence, or else the transcript's most telling sentences."
+        }
+      }
+    },
+    "MediaFile": {
+      "type": "object",
+      "description": "A video or audio file in Documents that is not an episode.",
+      "additionalProperties": false,
+      "required": ["filename", "kind", "addedAt"],
+      "properties": {
+        "filename": {
+          "type": "string",
+          "description": "The file's name in Documents, which identifies it.",
+          "x-unique": true
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["video", "audio"]
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the library first found the file."
+        },
+        "timeWatched": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Seconds into the file where playback resumes."
+        },
+        "probeStatus": {
+          "type": "string",
+          "enum": ["pending", "playable", "unsupported"],
+          "default": "pending",
+          "description": "What AVFoundation found when it last opened the file: pending until then, and again after the file changes."
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Seconds, from the probe."
+        },
+        "hasVideo": {
+          "type": "boolean",
+          "description": "Whether the probe found a video track, which a file named as a video can lack."
+        },
+        "fileSize": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Bytes, when the file was probed. A scan that finds another size probes it again."
+        },
+        "contentModifiedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The file's modification date when it was probed. A scan that finds another date probes it again."
+        },
+        "artworkUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "A frame from the video, saved in the app's Caches folder. Absent for audio, and until the probe."
+        }
+      }
+    }
+  }
+}

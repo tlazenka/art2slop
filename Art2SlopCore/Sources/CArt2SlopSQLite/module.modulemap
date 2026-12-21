@@ -1,0 +1,5 @@
+module CArt2SlopSQLite [system] {
+    header "shim.h"
+    link "sqlite3"
+    export *
+}

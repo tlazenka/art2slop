@@ -1,0 +1,25 @@
+{
+  "description": "enum.",
+  "valid": false,
+  "document": {
+    "version": 1,
+    "order": {
+      "mode": "random",
+      "resumeFromSavedPosition": true
+    },
+    "stop": {
+      "afterItems": 3,
+      "finishCurrentItem": false,
+      "extendOnInteraction": true
+    },
+    "fade": {
+      "enabled": false,
+      "durationSeconds": 60
+    },
+    "repeat": "playlist",
+    "display": {
+      "mode": "video",
+      "keepScreenAwake": true
+    }
+  }
+}

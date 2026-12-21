@@ -1,0 +1,362 @@
+{
+  "description": "Wrapped for December 2026 (UTC-5). Three sleep nights (Dec 1, Dec 2 and Dec 4; a 00:15 end belongs to Dec 2's night), a longest streak of two, a median bedtime of 22:30 (minute 1350), 90 minutes of measured listening, and titles recovered from video_title because the files are not in the library. Gaps of exactly 30 minutes stay in one GA session, so three session_start rows fall in the period: 20 events in all.",
+  "device": {
+    "tz": -18000
+  },
+  "bootstrapAt": 1796047200000000,
+  "operations": [
+    {
+      "op": "record",
+      "event": "search",
+      "at": 1796181900000000,
+      "params": {
+        "search_term": "rain"
+      }
+    },
+    {
+      "op": "record",
+      "event": "sleep_session_start",
+      "at": 1796182200000000,
+      "params": {
+        "sleep_session_id": "22222222-2222-4222-8222-000000000001",
+        "playlist_id": "11111111-1111-4111-8111-000000000001",
+        "order_mode": "in_order",
+        "start_trigger": "manual"
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_start",
+      "at": 1796182200000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000011",
+        "video_title": "Rain",
+        "video_duration": 1800,
+        "video_current_time": 0,
+        "video_provider": "local",
+        "sleep_session_id": "22222222-2222-4222-8222-000000000001"
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_complete",
+      "at": 1796184000000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000011",
+        "video_title": "Rain",
+        "video_duration": 1800,
+        "video_current_time": 1800,
+        "listening_time_msec": 1800000,
+        "sleep_session_id": "22222222-2222-4222-8222-000000000001"
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_start",
+      "at": 1796184000000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000012",
+        "video_title": "Waves",
+        "video_duration": 1800,
+        "video_current_time": 0,
+        "video_provider": "local",
+        "sleep_session_id": "22222222-2222-4222-8222-000000000001"
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_stop",
+      "at": 1796184600000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000012",
+        "video_title": "Waves",
+        "video_duration": 1800,
+        "video_current_time": 600,
+        "listening_time_msec": 600000,
+        "sleep_session_id": "22222222-2222-4222-8222-000000000001",
+        "stop_reason": "timer"
+      }
+    },
+    {
+      "op": "record",
+      "event": "sleep_session_end",
+      "at": 1796184600000000,
+      "params": {
+        "sleep_session_id": "22222222-2222-4222-8222-000000000001",
+        "end_reason": "completed",
+        "items_played": 2,
+        "listening_time_msec": 2400000
+      }
+    },
+    {
+      "op": "record",
+      "event": "search",
+      "at": 1796272800000000,
+      "params": {
+        "search_term": "rain"
+      }
+    },
+    {
+      "op": "record",
+      "event": "sleep_session_start",
+      "at": 1796273100000000,
+      "params": {
+        "sleep_session_id": "22222222-2222-4222-8222-000000000002",
+        "playlist_id": "11111111-1111-4111-8111-000000000001",
+        "order_mode": "in_order",
+        "start_trigger": "manual"
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_start",
+      "at": 1796273100000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000011",
+        "video_title": "Rain",
+        "video_duration": 1800,
+        "video_current_time": 0,
+        "video_provider": "local",
+        "sleep_session_id": "22222222-2222-4222-8222-000000000002"
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_complete",
+      "at": 1796274900000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000011",
+        "video_title": "Rain",
+        "video_duration": 1800,
+        "video_current_time": 1800,
+        "listening_time_msec": 1800000,
+        "sleep_session_id": "22222222-2222-4222-8222-000000000002"
+      }
+    },
+    {
+      "op": "record",
+      "event": "sleep_session_end",
+      "at": 1796274900000000,
+      "params": {
+        "sleep_session_id": "22222222-2222-4222-8222-000000000002",
+        "end_reason": "completed",
+        "items_played": 1,
+        "listening_time_msec": 1800000
+      }
+    },
+    {
+      "op": "record",
+      "event": "search",
+      "at": 1796439300000000,
+      "params": {
+        "search_term": "waves"
+      }
+    },
+    {
+      "op": "record",
+      "event": "sleep_session_start",
+      "at": 1796439600000000,
+      "params": {
+        "sleep_session_id": "22222222-2222-4222-8222-000000000003",
+        "playlist_id": "11111111-1111-4111-8111-000000000001",
+        "order_mode": "in_order",
+        "start_trigger": "manual"
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_start",
+      "at": 1796439600000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000012",
+        "video_title": "Waves",
+        "video_duration": 1800,
+        "video_current_time": 0,
+        "video_provider": "local",
+        "sleep_session_id": "22222222-2222-4222-8222-000000000003"
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_stop",
+      "at": 1796440800000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000012",
+        "video_title": "Waves",
+        "video_duration": 1800,
+        "video_current_time": 1200,
+        "listening_time_msec": 1200000,
+        "sleep_session_id": "22222222-2222-4222-8222-000000000003",
+        "stop_reason": "stop"
+      }
+    },
+    {
+      "op": "record",
+      "event": "sleep_session_end",
+      "at": 1796440800000000,
+      "params": {
+        "sleep_session_id": "22222222-2222-4222-8222-000000000003",
+        "end_reason": "stopped",
+        "items_played": 1,
+        "listening_time_msec": 1200000
+      }
+    }
+  ],
+  "checks": [
+    {
+      "query": "wrapped_summary",
+      "parameters": {
+        "start_us": 1796101200000000,
+        "end_us": 1798779600000000
+      },
+      "expect": {
+        "columns": [
+          "total_events",
+          "active_days",
+          "listening_time_msec",
+          "videos_started",
+          "videos_completed",
+          "distinct_videos",
+          "sleep_sessions",
+          "searches",
+          "first_event_us",
+          "last_event_us"
+        ],
+        "rows": [
+          [
+            20,
+            4,
+            5400000,
+            4,
+            2,
+            2,
+            3,
+            3,
+            1796181900000000,
+            1796440800000000
+          ]
+        ]
+      }
+    },
+    {
+      "query": "wrapped_top_media",
+      "parameters": {
+        "start_us": 1796101200000000,
+        "end_us": 1798779600000000,
+        "limit": 5
+      },
+      "expect": {
+        "columns": [
+          "media_id",
+          "title",
+          "listening_time_msec",
+          "starts"
+        ],
+        "rows": [
+          [
+            "55555555-5555-4555-8555-000000000011",
+            "Rain",
+            3600000,
+            2
+          ],
+          [
+            "55555555-5555-4555-8555-000000000012",
+            "Waves",
+            1800000,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "query": "wrapped_top_searches",
+      "parameters": {
+        "start_us": 1796101200000000,
+        "end_us": 1798779600000000,
+        "limit": 5
+      },
+      "expect": {
+        "columns": [
+          "search_term",
+          "uses",
+          "last_used_us"
+        ],
+        "rows": [
+          [
+            "rain",
+            2,
+            1796272800000000
+          ],
+          [
+            "waves",
+            1,
+            1796439300000000
+          ]
+        ]
+      }
+    },
+    {
+      "query": "wrapped_sleep",
+      "parameters": {
+        "start_us": 1796101200000000,
+        "end_us": 1798779600000000
+      },
+      "expect": {
+        "columns": [
+          "nights",
+          "longest_streak_nights",
+          "latest_streak_nights",
+          "median_bedtime_minute"
+        ],
+        "rows": [
+          [
+            3,
+            2,
+            1,
+            1350
+          ]
+        ]
+      }
+    },
+    {
+      "query": "wrapped_summary",
+      "parameters": {
+        "start_us": 1798779600000000,
+        "end_us": 1801458000000000
+      },
+      "expect": {
+        "rows": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "query": "wrapped_sleep",
+      "parameters": {
+        "start_us": 1798779600000000,
+        "end_us": 1801458000000000
+      },
+      "expect": {
+        "rows": [
+          [
+            0,
+            0,
+            0,
+            null
+          ]
+        ]
+      }
+    }
+  ]
+}

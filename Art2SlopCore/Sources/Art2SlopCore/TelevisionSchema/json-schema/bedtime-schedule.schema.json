@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:televisionblaster:bedtime-schedule:1",
+  "title": "BedtimeSchedule",
+  "description": "A bedtime alarm scheduled through AlarmKit (iOS 26 or later). Its secondary button starts the chosen sleep playlist. Stored in bedtime_schedule.spec_json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "enabled", "label", "time", "weekdays", "action", "preAlertMinutes"],
+  "properties": {
+    "version": {
+      "const": 1,
+      "x-ui": { "version": 1, "control": "hidden", "label": "Version" }
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "x-ui": { "version": 1, "control": "toggle", "label": "On" }
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "default": "Bedtime",
+      "x-ui": { "version": 1, "control": "text", "label": "Label" }
+    },
+    "time": {
+      "$ref": "urn:televisionblaster:common:1#/$defs/timeOfDay",
+      "default": { "hour": 22, "minute": 30 },
+      "x-ui": { "version": 1, "control": "timeOfDay", "label": "Time" }
+    },
+    "weekdays": {
+      "type": "array",
+      "items": { "$ref": "urn:televisionblaster:common:1#/$defs/weekday" },
+      "uniqueItems": true,
+      "maxItems": 7,
+      "default": ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"],
+      "description": "Empty: alert once, at the next occurrence of time.",
+      "x-ui": { "version": 1, "control": "weekdays", "label": "Repeat", "emptyLabel": "Never" }
+    },
+    "action": {
+      "enum": ["start_playlist", "remind_only"],
+      "default": "start_playlist",
+      "x-ui": {
+        "version": 1,
+        "control": "segmented",
+        "label": "When it goes off",
+        "optionLabels": { "start_playlist": "Offer to play", "remind_only": "Just remind me" }
+      }
+    },
+    "playlistId": {
+      "$ref": "urn:televisionblaster:common:1#/$defs/uuid",
+      "x-ui": {
+        "version": 1,
+        "control": "playlist",
+        "label": "Playlist",
+        "emptyLabel": "None",
+        "visibleWhen": { "pointer": "/action", "equals": "start_playlist" }
+      }
+    },
+    "preAlertMinutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 60,
+      "default": 0,
+      "description": "AlarmKit pre-alert countdown shown before the alert. 0: none.",
+      "x-ui": { "version": 1, "control": "stepper", "label": "Countdown", "unit": "min", "step": 5 }
+    }
+  },
+  "if": {
+    "properties": { "action": { "const": "start_playlist" } },
+    "required": ["action"]
+  },
+  "then": { "required": ["playlistId"] },
+  "x-ui": {
+    "version": 1,
+    "kind": "form",
+    "title": "Bedtime",
+    "presentation": "sheet",
+    "sections": [
+      { "id": "alarm", "title": "Alarm", "fields": ["/enabled", "/time", "/weekdays", "/label"] },
+      { "id": "playback", "title": "Playback", "fields": ["/action", "/playlistId", "/preAlertMinutes"] }
+    ]
+  }
+}

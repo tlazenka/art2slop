@@ -1,0 +1,137 @@
+{
+  "kind": "sleep_session",
+  "version": 1,
+  "description": "One night's playlist playback. AVPlayer keeps its own item status and time-control state; the app maps PlaybackModel observations (ready, ended, recovery required, audio suspension) to these events. Playlist rules decide next_item, rules_exhausted and sleep_timer.",
+  "subject": "playlist",
+  "lifecycle": "finite",
+  "concurrency": "single",
+  "initial": "idle",
+  "states": [
+    {
+      "name": "idle",
+      "terminal": false,
+      "description": "Created from a playlist; nothing is loaded yet.",
+      "x-ui": { "version": 1, "label": "Ready", "systemImage": "moon", "tone": "neutral" }
+    },
+    {
+      "name": "starting",
+      "terminal": false,
+      "description": "The chosen video is preparing (PlaybackModel.MediaState.preparing).",
+      "x-ui": { "version": 1, "label": "Starting", "systemImage": "hourglass", "tone": "active" }
+    },
+    {
+      "name": "playing",
+      "terminal": false,
+      "description": "A video is current. Buffering and AVPlayer pauses stay inside AVPlayer.",
+      "x-ui": { "version": 1, "label": "Playing", "systemImage": "play.fill", "tone": "active" }
+    },
+    {
+      "name": "paused",
+      "terminal": false,
+      "description": "The listener paused the session.",
+      "x-ui": { "version": 1, "label": "Paused", "systemImage": "pause.fill", "tone": "neutral" }
+    },
+    {
+      "name": "interrupted",
+      "terminal": false,
+      "description": "An audio interruption or lost route suspended playback.",
+      "x-ui": { "version": 1, "label": "Interrupted", "systemImage": "speaker.slash", "tone": "warning" }
+    },
+    {
+      "name": "advancing",
+      "terminal": false,
+      "description": "The video ended or failed; the rules choose what happens next.",
+      "x-ui": { "version": 1, "label": "Next", "systemImage": "forward.end", "tone": "active" }
+    },
+    {
+      "name": "fading_out",
+      "terminal": false,
+      "description": "A time or clock limit was reached and the volume is ramping down.",
+      "x-ui": { "version": 1, "label": "Fading out", "systemImage": "speaker.wave.1", "tone": "active" }
+    },
+    {
+      "name": "completed",
+      "terminal": true,
+      "description": "The rules ended the session.",
+      "x-ui": { "version": 1, "label": "Good night", "systemImage": "moon.zzz", "tone": "success" }
+    },
+    {
+      "name": "stopped",
+      "terminal": true,
+      "description": "The listener stopped the session.",
+      "x-ui": { "version": 1, "label": "Stopped", "systemImage": "stop.fill", "tone": "neutral" }
+    },
+    {
+      "name": "failed",
+      "terminal": true,
+      "description": "Playback could not continue.",
+      "x-ui": { "version": 1, "label": "Could not play", "systemImage": "exclamationmark.triangle", "tone": "failure" }
+    }
+  ],
+  "transitions": [
+    { "from": "idle", "event": "start", "to": "starting", "emits": ["sleep_session_start"],
+      "x-ui": { "version": 1, "label": "Play", "role": "primary", "systemImage": "play.fill" } },
+    { "from": "idle", "event": "cancel", "to": "stopped",
+      "description": "Discarded before anything played; no session events were written.",
+      "x-ui": { "version": 1, "label": "Cancel", "role": "secondary" } },
+
+    { "from": "starting", "event": "item_ready", "to": "playing", "emits": ["video_start"],
+      "x-ui": { "version": 1, "label": "Ready", "role": "automatic" } },
+    { "from": "starting", "event": "item_failed", "to": "advancing",
+      "description": "Skip a video that cannot be prepared.",
+      "x-ui": { "version": 1, "label": "Skip", "role": "automatic" } },
+    { "from": "starting", "event": "user_stop", "to": "stopped", "emits": ["sleep_session_end"],
+      "x-ui": { "version": 1, "label": "Stop", "role": "destructive", "systemImage": "stop.fill" } },
+    { "from": "starting", "event": "failure", "to": "failed", "emits": ["sleep_session_end"],
+      "x-ui": { "version": 1, "label": "Failed", "role": "automatic" } },
+
+    { "from": "playing", "event": "item_ended", "to": "advancing", "emits": ["video_complete"],
+      "x-ui": { "version": 1, "label": "Ended", "role": "automatic" } },
+    { "from": "playing", "event": "user_pause", "to": "paused", "emits": ["video_stop"],
+      "x-ui": { "version": 1, "label": "Pause", "role": "primary", "systemImage": "pause.fill" } },
+    { "from": "playing", "event": "interruption", "to": "interrupted", "emits": ["video_stop"],
+      "x-ui": { "version": 1, "label": "Interrupted", "role": "automatic" } },
+    { "from": "playing", "event": "user_interaction", "to": "playing", "emits": ["sleep_session_extend"],
+      "description": "Restarts the session limits when the rules extend on interaction.",
+      "x-ui": { "version": 1, "label": "Still awake", "role": "automatic" } },
+    { "from": "playing", "event": "sleep_timer", "to": "fading_out", "emits": ["sleep_timer_fire"],
+      "x-ui": { "version": 1, "label": "Sleep timer", "role": "automatic" } },
+    { "from": "playing", "event": "user_stop", "to": "stopped", "emits": ["video_stop", "sleep_session_end"],
+      "x-ui": { "version": 1, "label": "Stop", "role": "destructive", "systemImage": "stop.fill" } },
+    { "from": "playing", "event": "failure", "to": "failed", "emits": ["video_stop", "sleep_session_end"],
+      "x-ui": { "version": 1, "label": "Failed", "role": "automatic" } },
+
+    { "from": "paused", "event": "user_resume", "to": "playing", "emits": ["video_resume"],
+      "x-ui": { "version": 1, "label": "Resume", "role": "primary", "systemImage": "play.fill" } },
+    { "from": "paused", "event": "user_stop", "to": "stopped", "emits": ["sleep_session_end"],
+      "x-ui": { "version": 1, "label": "Stop", "role": "destructive", "systemImage": "stop.fill" } },
+    { "from": "paused", "event": "sleep_timer", "to": "completed", "emits": ["sleep_timer_fire", "sleep_session_end"],
+      "x-ui": { "version": 1, "label": "Sleep timer", "role": "automatic" } },
+
+    { "from": "interrupted", "event": "resume", "to": "playing", "emits": ["video_resume"],
+      "x-ui": { "version": 1, "label": "Resume", "role": "primary", "systemImage": "play.fill" } },
+    { "from": "interrupted", "event": "user_stop", "to": "stopped", "emits": ["sleep_session_end"],
+      "x-ui": { "version": 1, "label": "Stop", "role": "destructive", "systemImage": "stop.fill" } },
+    { "from": "interrupted", "event": "sleep_timer", "to": "completed", "emits": ["sleep_timer_fire", "sleep_session_end"],
+      "x-ui": { "version": 1, "label": "Sleep timer", "role": "automatic" } },
+
+    { "from": "advancing", "event": "next_item", "to": "starting",
+      "x-ui": { "version": 1, "label": "Next video", "role": "automatic" } },
+    { "from": "advancing", "event": "rules_exhausted", "to": "completed", "emits": ["sleep_session_end"],
+      "x-ui": { "version": 1, "label": "Done", "role": "automatic" } },
+    { "from": "advancing", "event": "user_stop", "to": "stopped", "emits": ["sleep_session_end"],
+      "x-ui": { "version": 1, "label": "Stop", "role": "destructive", "systemImage": "stop.fill" } },
+
+    { "from": "fading_out", "event": "fade_complete", "to": "completed", "emits": ["video_stop", "sleep_session_end"],
+      "x-ui": { "version": 1, "label": "Faded out", "role": "automatic" } },
+    { "from": "fading_out", "event": "item_ended", "to": "completed", "emits": ["video_complete", "sleep_session_end"],
+      "x-ui": { "version": 1, "label": "Ended", "role": "automatic" } },
+    { "from": "fading_out", "event": "user_interaction", "to": "playing", "emits": ["sleep_session_extend"],
+      "description": "The listener is awake: cancel the fade and restore the volume.",
+      "x-ui": { "version": 1, "label": "Keep playing", "role": "primary" } },
+    { "from": "fading_out", "event": "user_stop", "to": "stopped", "emits": ["video_stop", "sleep_session_end"],
+      "x-ui": { "version": 1, "label": "Stop", "role": "destructive", "systemImage": "stop.fill" } },
+    { "from": "fading_out", "event": "failure", "to": "failed", "emits": ["video_stop", "sleep_session_end"],
+      "x-ui": { "version": 1, "label": "Failed", "role": "automatic" } }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "events": [
+    {"local":"2026-03-22 08:10:00", "utc_offset":-14400, "name":"sign_out_requested", "parameters":{}},
+    {"local":"2026-03-22 08:11:00", "utc_offset":-14400, "name":"feature_prompt_shown", "parameters":{"prompt_id":"sign_out"}},
+    {"local":"2026-03-22 08:12:00", "utc_offset":-14400, "name":"sign_out_requested", "parameters":{}}
+  ],
+  "cases": [
+    {
+      "name":"The first tap needs no prior activity",
+      "start":null, "end":{"at":"2026-03-22 08:11:00","offset":-14400},
+      "fallback_offset":0, "today":"2026-03-22", "limit":1,
+      "expected":{"sign_out_prompt":[{
+        "id":"sign_out",
+        "title":"Sign out on this device?",
+        "message":"Signing out removes your local profile, follows, playback history and searches. This cannot be undone.",
+        "note":null,
+        "reason":"You tapped Sign out in Settings.",
+        "activity":"On this device · 2026-03-22 08:10"
+      }]}
+    },
+    {
+      "name":"A previous tap does not match a later event",
+      "start":null, "end":{"at":"2026-03-22 08:12:00","offset":-14400},
+      "fallback_offset":0, "today":"2026-03-22", "limit":1,
+      "expected":{"sign_out_prompt":[]}
+    },
+    {
+      "name":"Another tap after a prior appearance asks again",
+      "start":null, "end":null,
+      "fallback_offset":0, "today":"2026-03-22", "limit":1,
+      "expected":{"sign_out_prompt":[{
+        "id":"sign_out",
+        "title":"Sign out on this device?",
+        "message":"Signing out removes your local profile, follows, playback history and searches. This cannot be undone.",
+        "note":null,
+        "reason":"You tapped Sign out in Settings.",
+        "activity":"On this device · 2026-03-22 08:12"
+      }], "feature_prompt":[]}
+    }
+  ]
+}

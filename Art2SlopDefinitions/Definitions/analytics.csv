@@ -1,0 +1,52 @@
+event,parameter,type,required,values,description
+*,utc_offset,int,true,,Device offset from UTC in seconds when the event occurred.
+app_launch,,,,,The library opened for the first time in this process.
+follow_show,,,,,The viewer followed a show.
+follow_show,series_name,string,true,,Name of the series.
+unfollow_show,,,,,The viewer stopped following a show.
+unfollow_show,series_name,string,true,,Name of the series.
+sign_out_requested,,,,,The viewer tapped Sign out in Settings before confirming.
+play_pause,,,,,The viewer tapped Play or Pause.
+feature_prompt_shown,,,,,A feature suggestion appeared on screen.
+feature_prompt_shown,prompt_id,string,true,,Identifier returned by the SQL rule.
+play_episode,,,,,An episode started.
+play_episode,series_name,string,true,,Name of the series.
+play_episode,season,int,true,,Season number.
+play_episode,episode,int,true,,Episode number.
+play_episode,origin,string,true,manual|autoplay|replay,How playback started.
+play_media,,,,,A standalone video or audio file started.
+play_media,media_kind,string,true,audio|video,File kind in the library.
+play_media,media_title,string,true,,Display title without the file path.
+play_media,origin,string,true,manual|autoplay|replay,How playback started.
+episode_finished,,,,,An episode reached its end.
+episode_finished,series_name,string,true,,Name of the series.
+episode_finished,season,int,true,,Season number.
+episode_finished,episode,int,true,,Episode number.
+media_finished,,,,,A standalone file reached its end.
+media_finished,media_kind,string,true,audio|video,File kind in the library.
+media_finished,media_title,string,true,,Display title without the file path.
+playback_time,,,,,Time spent playing an episode or a standalone file.
+playback_time,seconds,int,true,,Seconds of playback since the last report.
+playback_time,media_kind,string,true,audio|video,Kind of playback determined from the media tracks when available.
+playback_time,series_name,string,false,,Name of the series for an episode.
+playback_time,season,int,false,,Season number for an episode.
+playback_time,episode,int,false,,Episode number for an episode.
+playback_time,media_title,string,false,,Display title for a standalone file.
+search,,,,,The viewer submitted a search.
+search,search_term,string,true,,"Submitted text, including filter tokens."
+search,source,string,true,search_field,Where the search was submitted.
+search,token_count,int,true,,Number of distinct filter tokens.
+search,query_truncated,int,false,,1 when the original term exceeded 100 characters.
+search,result_count,int,false,,Local matches if the results were ready.
+search,catalog_result_count,int,false,,Catalogue matches if the results were ready.
+search,transcript_result_count,int,false,,Transcript matches if the results were ready.
+select_content,,,,,The viewer chose an item from search or Up Next.
+select_content,source,string,true,library_search|transcript_search|up_next,Where the item appeared.
+select_content,content_type,string,true,episode|media,Kind of library item.
+select_content,item_id,string,true,,Episode label or file title without the file path.
+select_content,series_name,string,false,,Name of the series for an episode.
+select_content,search_term,string,false,,Search text including filters for a search result.
+select_content,token_count,int,false,,Number of distinct filters for a search result.
+select_content,suggestion_reason,string,false,resume|next|after|topics|usual|often|new,Reason Up Next suggested the item.
+select_content,position,int,false,,Position of the suggestion in Up Next.
+select_content,ranking,string,false,up_next_3,Version of the Up Next ranking.

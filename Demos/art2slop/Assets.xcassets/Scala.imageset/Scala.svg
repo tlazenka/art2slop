@@ -1,0 +1,20 @@
+<!-- Scala spiral, cropped from https://github.com/scala/scala-lang/blob/f8747211a7ff143d356a9759aefce90835d092be/resources/img/scala-spiral.svg -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="26" viewBox="0 0 223.138 362.6">
+  <defs>
+    <linearGradient id="ribbon">
+      <stop offset="0" stop-color="#A61214"/>
+      <stop offset="1" stop-color="#D82023"/>
+    </linearGradient>
+    <linearGradient id="reverse">
+      <stop offset="0" stop-color="#444444"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+  </defs>
+  <g transform="matrix(1 0 0 -1 -359.293 503.3)">
+    <path fill="url(#reverse)" d="M359.293,280.162V252.27c0-4.702,101.439-12.576,167.528-27.893 c31.926,7.402,55.61,16.534,55.61,27.893v27.892c0,11.351-23.684,20.493-55.61,27.892 C460.732,292.735,359.293,284.859,359.293,280.162Z"/>
+    <path fill="url(#reverse)" d="M359.293,391.731v-27.893c0-4.702,101.439-12.576,167.528-27.892 c31.926,7.399,55.61,16.534,55.61,27.892v27.893c0,11.352-23.684,20.492-55.61,27.892 C460.732,404.304,359.293,396.428,359.293,391.731Z"/>
+    <path fill="url(#ribbon)" d="M359.293,335.946V252.27c0,6.973,223.138,20.919,223.138,55.784v83.677 C582.431,356.866,359.293,342.92,359.293,335.946Z"/>
+    <path fill="url(#ribbon)" d="M359.293,447.516v-83.677c0,6.973,223.138,20.92,223.138,55.785V503.3 C582.431,468.434,359.293,454.488,359.293,447.516Z"/>
+    <path fill="url(#ribbon)" d="M359.293,224.377V140.7c0,6.973,223.138,20.92,223.138,55.784v83.677 C582.431,245.296,359.293,231.35,359.293,224.377Z"/>
+  </g>
+</svg>

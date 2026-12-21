@@ -2,7 +2,7 @@ import java.nio.file.Paths
 
 name := "muttniks-app"
 
-ThisBuild / scalaVersion := "3.3.6"
+ThisBuild / scalaVersion := "3.3.8"
 ThisBuild / organization := "com.muttniks"
 ThisBuild / version := "0.2.0-SNAPSHOT"
 
@@ -12,9 +12,9 @@ ThisBuild / resolvers += sys.env
   .map(path => "embedded-likes" at Paths.get(path).toUri.toString)
   .getOrElse(Resolver.mavenLocal)
 
-val catsEffectVersion = "3.6.3"
+val catsEffectVersion = "3.7.0"
 val munitVersion = "1.1.1"
-val skunkVersion = "0.6.5"
+val skunkVersion = "1.0.0"
 
 lazy val muttniksDomain = project
   .in(file("domain"))
@@ -31,6 +31,7 @@ lazy val muttniksPersistence = project
     libraryDependencies ++= Seq(
       "org.typelevel" %% "cats-effect" % catsEffectVersion,
       "org.tpolecat" %% "skunk-core" % skunkVersion,
+      "org.playframework" %% "play-json" % "3.0.6",
       "org.scalameta" %% "munit" % munitVersion % Test
     )
   )
@@ -41,6 +42,9 @@ lazy val muttniksPlay = project
   .dependsOn(muttniksDomain, muttniksPersistence)
   .settings(
     name := "muttniks-play",
+    // Keep reverse routes for the legacy demo separate from art2slop.
+    play.sbt.routes.RoutesKeys.namespaceReverseRouter := true,
+    play.sbt.routes.RoutesKeys.routesImport += "_root_.{controllers, muttniks}",
     Test / parallelExecution := false,
     libraryDependencies ++= Seq(
       jdbc,

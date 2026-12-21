@@ -1,0 +1,668 @@
+{
+  "description": "The transcription queue and its statements. transcription_pending lists present, playable items not known to lack audio, without a complete transcript and not skipped, in arrival order, with their latest transcription workflow. A transcript is written partial, segment by segment, then frozen; completion fills media_search. New bytes delete the stale transcript, and transcript_begin replaces an earlier one with its segments. transcription_status counts the stages.",
+  "device": {
+    "tz": 0
+  },
+  "bootstrapAt": 1796000000000000,
+  "operations": [
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000001",
+        "relative_path": "Ocean Waves.mp4",
+        "title": "Ocean Waves",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796000000000001
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000001",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000002",
+        "relative_path": "Quiet Film.mov",
+        "title": "Quiet Film",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796000000000002
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000002",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 0
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000003",
+        "relative_path": "New Girl - S01E01.mp4",
+        "title": "New Girl - S01E01",
+        "series_name": "New Girl",
+        "season_number": 1,
+        "episode_number": 1,
+        "episode_key": "new girl\n1\n1",
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796000000000003
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000003",
+        "probe_status": "playable",
+        "duration_ms": 1290000,
+        "has_video": 1,
+        "has_audio": null
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000004",
+        "relative_path": "Pending Clip.mov",
+        "title": "Pending Clip",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796000000000004
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000005",
+        "relative_path": "Gone.mp4",
+        "title": "Gone",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796000000000005
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000005",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_mark_missing",
+      "parameters": {
+        "present_paths_json": {
+          "$json": [
+            "Ocean Waves.mp4",
+            "Quiet Film.mov",
+            "New Girl - S01E01.mp4",
+            "Pending Clip.mov"
+          ]
+        }
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcription_pending",
+      "parameters": {
+        "limit": 10
+      },
+      "select": [
+        "media_id",
+        "instance_id",
+        "state"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000001",
+            null,
+            null
+          ],
+          [
+            "66666666-6666-4666-8666-000000000003",
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcription_status",
+      "parameters": {},
+      "expect": {
+        "columns": [
+          "stage",
+          "items"
+        ],
+        "rows": [
+          [
+            "waiting",
+            2
+          ],
+          [
+            "skipped",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "op": "workflowCreate",
+      "kind": "transcription",
+      "instance": "77777777-7777-4777-8777-000000000001",
+      "subject": "66666666-6666-4666-8666-000000000001",
+      "incarnation": "99999999-9999-4999-8999-000000000001",
+      "context": {},
+      "at": 1796000000000010,
+      "expect": "created"
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000001",
+      "event": "transcribed",
+      "command": "88888888-8888-4888-8888-000000000001",
+      "at": 1796000000000011,
+      "expect": "illegal"
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000001",
+      "event": "start",
+      "command": "88888888-8888-4888-8888-000000000002",
+      "at": 1796000000000012,
+      "expect": "applied"
+    },
+    {
+      "op": "statement",
+      "name": "transcript_begin",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000001",
+        "locale": "en-US",
+        "engine": "speech_analyzer",
+        "now_us": 1796000000000013
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000001",
+        "ordinal": 0,
+        "start_ms": 0,
+        "end_ms": 4200,
+        "text": "Waves roll in over the harbor."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000001",
+        "ordinal": 1,
+        "start_ms": 4200,
+        "end_ms": 9000,
+        "text": "Gulls call far away."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000001",
+        "ordinal": 2,
+        "start_ms": 9000,
+        "end_ms": 15000,
+        "text": "The tide turns at dusk."
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcription_pending",
+      "parameters": {
+        "limit": 10
+      },
+      "select": [
+        "media_id",
+        "instance_id",
+        "state"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000001",
+            "77777777-7777-4777-8777-000000000001",
+            "transcribing"
+          ],
+          [
+            "66666666-6666-4666-8666-000000000003",
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_complete",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000001",
+        "word_count": 15
+      }
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000001",
+      "event": "transcribed",
+      "command": "88888888-8888-4888-8888-000000000003",
+      "at": 1796000000000014,
+      "expect": "applied",
+      "analytics": [
+        {
+          "event": "transcript_ready",
+          "params": {
+            "media_id": "66666666-6666-4666-8666-000000000001",
+            "locale": "en-US",
+            "word_count": 15,
+            "engine": "speech_analyzer"
+          }
+        }
+      ]
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000001",
+        "ordinal": 3,
+        "start_ms": 15000,
+        "end_ms": 16000,
+        "text": "One more line."
+      },
+      "expectError": "a complete transcript cannot gain segments"
+    },
+    {
+      "op": "check",
+      "sql": "SELECT media_id FROM media_search WHERE media_search MATCH 'transcript:gulls'",
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000001"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "workflowCreate",
+      "kind": "transcription",
+      "instance": "77777777-7777-4777-8777-000000000002",
+      "subject": "66666666-6666-4666-8666-000000000003",
+      "incarnation": "99999999-9999-4999-8999-000000000002",
+      "context": {},
+      "at": 1796000000000020,
+      "expect": "created"
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000002",
+      "event": "start",
+      "command": "88888888-8888-4888-8888-000000000004",
+      "at": 1796000000000021,
+      "expect": "applied"
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000002",
+      "event": "no_speech",
+      "command": "88888888-8888-4888-8888-000000000005",
+      "at": 1796000000000022,
+      "expect": "applied"
+    },
+    {
+      "op": "check",
+      "query": "transcription_pending",
+      "parameters": {
+        "limit": 10
+      },
+      "select": [
+        "media_id",
+        "instance_id",
+        "state"
+      ],
+      "expect": {
+        "rows": []
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcription_status",
+      "parameters": {},
+      "expect": {
+        "columns": [
+          "stage",
+          "items"
+        ],
+        "rows": [
+          [
+            "transcribed",
+            1
+          ],
+          [
+            "skipped",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000001",
+        "relative_path": "Ocean Waves.mp4",
+        "title": "Ocean Waves",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 2000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796000000000030
+      }
+    },
+    {
+      "op": "check",
+      "sql": "SELECT transcript FROM media_search WHERE media_id = '66666666-6666-4666-8666-000000000001'",
+      "expect": {
+        "rows": [
+          [
+            ""
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "sql": "SELECT COUNT(*) FROM transcript_segment WHERE media_id = '66666666-6666-4666-8666-000000000001'",
+      "expect": {
+        "rows": [
+          [
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcription_pending",
+      "parameters": {
+        "limit": 10
+      },
+      "select": [
+        "media_id",
+        "instance_id",
+        "state"
+      ],
+      "expect": {
+        "rows": []
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000001",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcription_pending",
+      "parameters": {
+        "limit": 10
+      },
+      "select": [
+        "media_id",
+        "instance_id",
+        "state"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000001",
+            "77777777-7777-4777-8777-000000000001",
+            "summarizing"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000001",
+      "event": "failed",
+      "command": "88888888-8888-4888-8888-000000000006",
+      "at": 1796000000000031,
+      "expect": "applied"
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000001",
+      "event": "retry",
+      "command": "88888888-8888-4888-8888-000000000007",
+      "at": 1796000000000032,
+      "expect": "applied"
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000001",
+      "event": "start",
+      "command": "88888888-8888-4888-8888-000000000008",
+      "at": 1796000000000033,
+      "expect": "applied"
+    },
+    {
+      "op": "statement",
+      "name": "transcript_begin",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000001",
+        "locale": "en-US",
+        "engine": "sf_speech_recognizer",
+        "now_us": 1796000000000034
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000001",
+        "ordinal": 0,
+        "start_ms": 0,
+        "end_ms": 2000,
+        "text": "An old line."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_begin",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000001",
+        "locale": "en-US",
+        "engine": "sf_speech_recognizer",
+        "now_us": 1796000000000035
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000001",
+        "ordinal": 0,
+        "start_ms": 0,
+        "end_ms": 3000,
+        "text": "A new line."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_complete",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000001",
+        "word_count": 3
+      }
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000001",
+      "event": "transcribed",
+      "command": "88888888-8888-4888-8888-000000000009",
+      "at": 1796000000000036,
+      "expect": "applied",
+      "analytics": [
+        {
+          "event": "transcript_ready",
+          "params": {
+            "media_id": "66666666-6666-4666-8666-000000000001",
+            "locale": "en-US",
+            "word_count": 3,
+            "engine": "sf_speech_recognizer"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "sql": "SELECT ordinal, start_ms, end_ms, text FROM transcript_segment WHERE media_id = '66666666-6666-4666-8666-000000000001' ORDER BY ordinal",
+      "expect": {
+        "rows": [
+          [
+            0,
+            0,
+            3000,
+            "A new line."
+          ]
+        ]
+      }
+    },
+    {
+      "sql": "SELECT status, engine, word_count FROM transcript WHERE media_id = '66666666-6666-4666-8666-000000000001'",
+      "expect": {
+        "rows": [
+          [
+            "complete",
+            "sf_speech_recognizer",
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "sql": "SELECT transcript FROM media_search WHERE media_id = '66666666-6666-4666-8666-000000000001'",
+      "expect": {
+        "rows": [
+          [
+            "A new line."
+          ]
+        ]
+      }
+    },
+    {
+      "query": "transcription_status",
+      "parameters": {},
+      "expect": {
+        "rows": [
+          [
+            "transcribed",
+            1
+          ],
+          [
+            "skipped",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "query": "workflow_history",
+      "parameters": {
+        "instance_id": "77777777-7777-4777-8777-000000000002"
+      },
+      "select": [
+        "source",
+        "event",
+        "destination"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "queued",
+            "start",
+            "transcribing"
+          ],
+          [
+            "transcribing",
+            "no_speech",
+            "skipped"
+          ]
+        ]
+      }
+    },
+    {
+      "sql": "SELECT event_name, COUNT(*) FROM ga_event WHERE event_name = 'transcript_ready' GROUP BY event_name",
+      "expect": {
+        "rows": [
+          [
+            "transcript_ready",
+            2
+          ]
+        ]
+      }
+    }
+  ]
+}

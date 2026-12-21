@@ -1,0 +1,422 @@
+{
+  "description": "Search suggestions in SQLite: up to three earlier searches matching the typed prefix (LIKE with escaped wildcards; at most 90 days old; scored min(uses, 20) * 2 plus 12/8/4 for the last day/week/month), then library videos from FTS5 ranked by bm25 with column weights (title 10, summary 2, transcript 1). FTS5 normalizes by the whole row's length, so a short row with a title match (Rain on a Tin Roof) edges out a longer one with title and summary matches (Rainforest Night); a transcript-only match ranks last. Missing files are not suggested.",
+  "device": {
+    "tz": -18000
+  },
+  "bootstrapAt": 1785765600000000,
+  "operations": [
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000041",
+        "relative_path": "Rain on a Tin Roof.mp4",
+        "title": "Rain on a Tin Roof",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796144400000000,
+        "now_us": 1796144400000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000041",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000042",
+        "relative_path": "Rainforest Night.mp4",
+        "title": "Rainforest Night",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796144400000000,
+        "now_us": 1796144400000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000042",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000043",
+        "relative_path": "Ocean Waves.mp4",
+        "title": "Ocean Waves",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796144400000000,
+        "now_us": 1796144400000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000043",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000044",
+        "relative_path": "Rainy Day.mp4",
+        "title": "Rainy Day",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796144400000000,
+        "now_us": 1796144400000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000044",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000045",
+        "relative_path": "Thunder.mp4",
+        "title": "Thunder",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796144400000000,
+        "now_us": 1796144400000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000045",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_mark_missing",
+      "parameters": {
+        "present_paths_json": {
+          "$json": [
+            "Rain on a Tin Roof.mp4",
+            "Rainforest Night.mp4",
+            "Ocean Waves.mp4",
+            "Thunder.mp4"
+          ]
+        }
+      },
+      "expect": 1
+    },
+    {
+      "op": "sql",
+      "sql": "INSERT INTO media_summary (media_id, kind, model, text, created_us) VALUES ('55555555-5555-4555-8555-000000000042', 'abstract', 'fixture', 'Frogs and rain after midnight.', 1796144400000000);"
+    },
+    {
+      "op": "sql",
+      "sql": "INSERT INTO transcript (media_id, status, locale, engine, word_count, created_us) VALUES ('55555555-5555-4555-8555-000000000043', 'partial', 'en-US', 'fixture', 9, 1796144400000000);"
+    },
+    {
+      "op": "sql",
+      "sql": "INSERT INTO transcript_segment (media_id, ordinal, start_ms, end_ms, text) VALUES ('55555555-5555-4555-8555-000000000043', 0, 0, 4000, 'Gentle rain begins over the harbor.');"
+    },
+    {
+      "op": "sql",
+      "sql": "INSERT INTO transcript_segment (media_id, ordinal, start_ms, end_ms, text) VALUES ('55555555-5555-4555-8555-000000000043', 1, 4000, 9000, 'Waves roll in.');"
+    },
+    {
+      "op": "sql",
+      "sql": "UPDATE transcript SET status = 'complete' WHERE media_id = '55555555-5555-4555-8555-000000000043';"
+    },
+    {
+      "op": "sql",
+      "sql": "INSERT INTO transcript_segment (media_id, ordinal, start_ms, end_ms, text) VALUES ('55555555-5555-4555-8555-000000000043', 2, 9000, 9500, 'Late');",
+      "expectError": "a complete transcript cannot gain segments"
+    },
+    {
+      "op": "record",
+      "event": "search",
+      "at": 1788318000000000,
+      "params": {
+        "search_term": "rainbow"
+      }
+    },
+    {
+      "op": "record",
+      "event": "search",
+      "at": 1796094000000000,
+      "params": {
+        "search_term": "rainforest"
+      }
+    },
+    {
+      "op": "record",
+      "event": "search",
+      "at": 1796698800000000,
+      "params": {
+        "search_term": "rain_100%"
+      }
+    },
+    {
+      "op": "record",
+      "event": "search",
+      "at": 1796785200000000,
+      "params": {
+        "search_term": "waves"
+      }
+    },
+    {
+      "op": "record",
+      "event": "search",
+      "at": 1796914800000000,
+      "params": {
+        "search_term": "rain sounds"
+      }
+    },
+    {
+      "op": "record",
+      "event": "search",
+      "at": 1796918400000000,
+      "params": {
+        "search_term": "rain sounds"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "query": "search_suggestions",
+      "parameters": {
+        "fts_query": "\"rain\"*",
+        "like_prefix": "rain%",
+        "now_us": 1796958000000000,
+        "limit": 10
+      },
+      "select": [
+        "kind",
+        "media_id",
+        "text",
+        "detail"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "history",
+            null,
+            "rain sounds",
+            "Searched before"
+          ],
+          [
+            "history",
+            null,
+            "rain_100%",
+            "Searched before"
+          ],
+          [
+            "history",
+            null,
+            "rainforest",
+            "Searched before"
+          ],
+          [
+            "media",
+            "55555555-5555-4555-8555-000000000041",
+            "Rain on a Tin Roof",
+            ""
+          ],
+          [
+            "media",
+            "55555555-5555-4555-8555-000000000042",
+            "Rainforest Night",
+            ""
+          ],
+          [
+            "media",
+            "55555555-5555-4555-8555-000000000043",
+            "Ocean Waves",
+            ""
+          ]
+        ]
+      }
+    },
+    {
+      "query": "search_suggestions",
+      "parameters": {
+        "fts_query": "\"rain\"*",
+        "like_prefix": "rain\\_%",
+        "now_us": 1796958000000000,
+        "limit": 2
+      },
+      "select": [
+        "kind",
+        "media_id",
+        "text",
+        "detail"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "history",
+            null,
+            "rain_100%",
+            "Searched before"
+          ],
+          [
+            "media",
+            "55555555-5555-4555-8555-000000000041",
+            "Rain on a Tin Roof",
+            ""
+          ]
+        ]
+      }
+    },
+    {
+      "query": "search_suggestions",
+      "parameters": {
+        "fts_query": "\"waves\"*",
+        "like_prefix": "waves%",
+        "now_us": 1796958000000000,
+        "limit": 10
+      },
+      "select": [
+        "kind",
+        "media_id",
+        "text",
+        "detail"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "history",
+            null,
+            "waves",
+            "Searched before"
+          ],
+          [
+            "media",
+            "55555555-5555-4555-8555-000000000043",
+            "Ocean Waves",
+            ""
+          ]
+        ]
+      }
+    },
+    {
+      "query": "search_suggestions",
+      "parameters": {
+        "fts_query": "\"harbor\"*",
+        "like_prefix": "harbor%",
+        "now_us": 1796958000000000,
+        "limit": 10
+      },
+      "select": [
+        "kind",
+        "media_id",
+        "text",
+        "detail"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "media",
+            "55555555-5555-4555-8555-000000000043",
+            "Ocean Waves",
+            ""
+          ]
+        ]
+      }
+    },
+    {
+      "query": "search_recent",
+      "parameters": {
+        "now_us": 1796958000000000,
+        "limit": 10
+      },
+      "expect": {
+        "columns": [
+          "text",
+          "uses",
+          "last_used_us"
+        ],
+        "rows": [
+          [
+            "rain sounds",
+            2,
+            1796918400000000
+          ],
+          [
+            "waves",
+            1,
+            1796785200000000
+          ],
+          [
+            "rain_100%",
+            1,
+            1796698800000000
+          ],
+          [
+            "rainforest",
+            1,
+            1796094000000000
+          ]
+        ]
+      }
+    },
+    {
+      "sql": "SELECT media_id FROM media_search WHERE media_search MATCH 'transcript:harbor'",
+      "expect": {
+        "rows": [
+          [
+            "55555555-5555-4555-8555-000000000043"
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -29,7 +29,7 @@ final class MuttniksComponents(context: Context)
     with HttpFiltersComponents
     with _root_.controllers.AssetsComponents:
 
-  applicationEvolutions
+  private val legacy = configuration.get[Boolean]("muttniks.legacy")
 
   private given scala.concurrent.ExecutionContext = executionContext
 
@@ -68,19 +68,25 @@ final class MuttniksComponents(context: Context)
       database
     )
 
-  chainSync.start()
-
-  applicationLifecycle.addStopHook { () =>
-    chainSync.stop()
-    Future.successful(())
-  }
+  if legacy then
+    applicationEvolutions
+    chainSync.start()
+    applicationLifecycle.addStopHook { () =>
+      chainSync.stop()
+      Future.successful(())
+    }
 
   override lazy val router: Router =
-    new _root_.router.Routes(
-      httpErrorHandler,
-      ssrController,
-      healthController,
-      petController,
-      likeController,
-      assets
-    )
+    if legacy then
+      new _root_.legacy.Routes(
+        httpErrorHandler, ssrController, healthController, petController, likeController, assets
+      )
+    else
+      val television = database.television(applicationLifecycle)
+      new _root_.router.Routes(
+        httpErrorHandler,
+        healthController,
+        new CloudController(controllerComponents, television),
+        new DashboardController(controllerComponents, configuration, television, applicationLifecycle),
+        assets
+      )

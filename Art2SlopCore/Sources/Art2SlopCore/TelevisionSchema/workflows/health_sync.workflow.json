@@ -1,0 +1,37 @@
+{
+  "kind": "health_sync",
+  "version": 1,
+  "description": "Read-only HealthKit sleep-analysis import with an anchored query. HealthKit does not reveal whether read access was denied, so a denied request returns to idle with no samples rather than a separate state.",
+  "subject": "none",
+  "lifecycle": "cyclic",
+  "concurrency": "single",
+  "initial": "idle",
+  "states": [
+    { "name": "idle", "terminal": false, "description": "Waiting for the next sync opportunity.",
+      "x-ui": { "version": 1, "label": "Up to date", "systemImage": "heart.text.square", "tone": "neutral" } },
+    { "name": "authorizing", "terminal": false, "description": "The HealthKit permission sheet is showing.",
+      "x-ui": { "version": 1, "label": "Asking permission", "systemImage": "hourglass", "tone": "active" } },
+    { "name": "syncing", "terminal": false, "description": "Reading new and deleted sleep samples since the stored anchor.",
+      "x-ui": { "version": 1, "label": "Syncing", "systemImage": "arrow.triangle.2.circlepath", "tone": "active" } },
+    { "name": "unavailable", "terminal": false, "description": "Health data is not available on this device.",
+      "x-ui": { "version": 1, "label": "Unavailable", "systemImage": "heart.slash", "tone": "warning" } }
+  ],
+  "transitions": [
+    { "from": "idle", "event": "authorize", "to": "authorizing",
+      "x-ui": { "version": 1, "label": "Connect Health", "role": "primary", "systemImage": "heart" } },
+    { "from": "idle", "event": "sync", "to": "syncing",
+      "x-ui": { "version": 1, "label": "Sync", "role": "secondary", "systemImage": "arrow.triangle.2.circlepath" } },
+    { "from": "idle", "event": "unavailable", "to": "unavailable",
+      "x-ui": { "version": 1, "label": "Unavailable", "role": "automatic" } },
+    { "from": "authorizing", "event": "authorization_finished", "to": "syncing",
+      "x-ui": { "version": 1, "label": "Connected", "role": "automatic" } },
+    { "from": "authorizing", "event": "authorization_failed", "to": "idle",
+      "x-ui": { "version": 1, "label": "Not connected", "role": "automatic" } },
+    { "from": "syncing", "event": "synced", "to": "idle", "emits": ["health_sync"],
+      "x-ui": { "version": 1, "label": "Synced", "role": "automatic" } },
+    { "from": "syncing", "event": "failed", "to": "idle",
+      "x-ui": { "version": 1, "label": "Failed", "role": "automatic" } },
+    { "from": "unavailable", "event": "available", "to": "idle",
+      "x-ui": { "version": 1, "label": "Available", "role": "automatic" } }
+  ]
+}

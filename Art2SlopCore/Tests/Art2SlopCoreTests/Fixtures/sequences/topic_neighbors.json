@@ -1,0 +1,660 @@
+{
+  "description": "media_topic_neighbors: library items that share two or more words written from their transcripts with each anchor. A series has its episodes' words together. Letter case does not matter; a word in more than half the items (night) and a missing file (Gone) do not count; The Office shares only nbc with 30 Rock, so it is not offered.",
+  "device": {
+    "tz": 0
+  },
+  "bootstrapAt": 1796300000000000,
+  "operations": [
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000031",
+        "relative_path": "30 Rock - S01E01.mp4",
+        "title": "30 Rock - S01E01",
+        "series_name": "30 Rock",
+        "season_number": 1,
+        "episode_number": 1,
+        "episode_key": "30 rock\n1\n1",
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796300000000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000031",
+        "probe_status": "playable",
+        "duration_ms": 600000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_details_replace",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000031",
+        "model": "extractive",
+        "now_us": 1796300000000102,
+        "summaries_json": {
+          "$json": []
+        },
+        "keywords_json": {
+          "$json": [
+            {
+              "keyword": "NBC",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "studio",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "liz",
+              "kind": "topic",
+              "weight": 0.5
+            },
+            {
+              "keyword": "night",
+              "kind": "topic",
+              "weight": 0.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000032",
+        "relative_path": "30 Rock - S01E02.mp4",
+        "title": "30 Rock - S01E02",
+        "series_name": "30 Rock",
+        "season_number": 1,
+        "episode_number": 2,
+        "episode_key": "30 rock\n1\n2",
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796300000000003
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000032",
+        "probe_status": "playable",
+        "duration_ms": 600000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_details_replace",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000032",
+        "model": "extractive",
+        "now_us": 1796300000000105,
+        "summaries_json": {
+          "$json": []
+        },
+        "keywords_json": {
+          "$json": [
+            {
+              "keyword": "studio",
+              "kind": "topic",
+              "weight": 0.5
+            },
+            {
+              "keyword": "sketch",
+              "kind": "topic",
+              "weight": 0.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000033",
+        "relative_path": "The Office - S01E01.mp4",
+        "title": "The Office - S01E01",
+        "series_name": "The Office",
+        "season_number": 1,
+        "episode_number": 1,
+        "episode_key": "the office\n1\n1",
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796300000000006
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000033",
+        "probe_status": "playable",
+        "duration_ms": 600000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_details_replace",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000033",
+        "model": "extractive",
+        "now_us": 1796300000000108,
+        "summaries_json": {
+          "$json": []
+        },
+        "keywords_json": {
+          "$json": [
+            {
+              "keyword": "office",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "paper",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "scranton",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "nbc",
+              "kind": "topic",
+              "weight": 0.5
+            },
+            {
+              "keyword": "night",
+              "kind": "topic",
+              "weight": 0.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000034",
+        "relative_path": "Studio Sixty.mp4",
+        "title": "Studio Sixty",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796300000000009
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000034",
+        "probe_status": "playable",
+        "duration_ms": 600000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_details_replace",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000034",
+        "model": "extractive",
+        "now_us": 1796300000000111,
+        "summaries_json": {
+          "$json": []
+        },
+        "keywords_json": {
+          "$json": [
+            {
+              "keyword": "studio",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "Sketch",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "writers",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "night",
+              "kind": "topic",
+              "weight": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000035",
+        "relative_path": "Late Show.mp4",
+        "title": "Late Show",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796300000000012
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000035",
+        "probe_status": "playable",
+        "duration_ms": 600000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_details_replace",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000035",
+        "model": "extractive",
+        "now_us": 1796300000000114,
+        "summaries_json": {
+          "$json": []
+        },
+        "keywords_json": {
+          "$json": [
+            {
+              "keyword": "studio",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "sketch",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "liz",
+              "kind": "topic",
+              "weight": 0.5
+            },
+            {
+              "keyword": "interview",
+              "kind": "topic",
+              "weight": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000036",
+        "relative_path": "Harbor Tour.mp4",
+        "title": "Harbor Tour",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796300000000015
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000036",
+        "probe_status": "playable",
+        "duration_ms": 600000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_details_replace",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000036",
+        "model": "extractive",
+        "now_us": 1796300000000117,
+        "summaries_json": {
+          "$json": []
+        },
+        "keywords_json": {
+          "$json": [
+            {
+              "keyword": "harbor",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "boats",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "gulls",
+              "kind": "topic",
+              "weight": 0.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000037",
+        "relative_path": "Ocean Waves.m4a",
+        "title": "Ocean Waves",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796300000000018
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000037",
+        "probe_status": "playable",
+        "duration_ms": 600000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_details_replace",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000037",
+        "model": "extractive",
+        "now_us": 1796300000000120,
+        "summaries_json": {
+          "$json": []
+        },
+        "keywords_json": {
+          "$json": [
+            {
+              "keyword": "harbor",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "waves",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "gulls",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "night",
+              "kind": "topic",
+              "weight": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000038",
+        "relative_path": "Gone.mp4",
+        "title": "Gone",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796300000000021
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000038",
+        "probe_status": "playable",
+        "duration_ms": 600000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_details_replace",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000038",
+        "model": "extractive",
+        "now_us": 1796300000000123,
+        "summaries_json": {
+          "$json": []
+        },
+        "keywords_json": {
+          "$json": [
+            {
+              "keyword": "studio",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "sketch",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "nbc",
+              "kind": "topic",
+              "weight": 1
+            },
+            {
+              "keyword": "liz",
+              "kind": "topic",
+              "weight": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_mark_missing",
+      "parameters": {
+        "present_paths_json": {
+          "$json": [
+            "30 Rock - S01E01.mp4",
+            "30 Rock - S01E02.mp4",
+            "The Office - S01E01.mp4",
+            "Studio Sixty.mp4",
+            "Late Show.mp4",
+            "Harbor Tour.mp4",
+            "Ocean Waves.m4a"
+          ]
+        }
+      }
+    },
+    {
+      "op": "check",
+      "query": "media_topic_neighbors",
+      "parameters": {
+        "anchors_json": {
+          "$json": [
+            {
+              "type": "series",
+              "name": "30 Rock"
+            },
+            {
+              "type": "file",
+              "name": "Harbor Tour"
+            },
+            {
+              "type": "series",
+              "name": "The Office"
+            },
+            {
+              "type": "file",
+              "name": "Nowhere"
+            }
+          ]
+        },
+        "limit": 5
+      },
+      "select": [
+        "anchor_type",
+        "anchor_name",
+        "item_type",
+        "item_name",
+        "shared",
+        "similarity",
+        "word_1",
+        "word_2",
+        "word_3"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "file",
+            "Harbor Tour",
+            "file",
+            "Ocean Waves",
+            2,
+            0.3333333333333333,
+            "harbor",
+            "gulls",
+            null
+          ],
+          [
+            "series",
+            "30 Rock",
+            "file",
+            "Late Show",
+            3,
+            0.44999999999999996,
+            "studio",
+            "sketch",
+            "liz"
+          ],
+          [
+            "series",
+            "30 Rock",
+            "file",
+            "Studio Sixty",
+            2,
+            0.26666666666666666,
+            "studio",
+            "sketch",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "query": "media_topic_neighbors",
+      "parameters": {
+        "anchors_json": {
+          "$json": [
+            {
+              "type": "series",
+              "name": "30 Rock"
+            },
+            {
+              "type": "file",
+              "name": "Harbor Tour"
+            },
+            {
+              "type": "series",
+              "name": "The Office"
+            },
+            {
+              "type": "file",
+              "name": "Nowhere"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "select": [
+        "anchor_type",
+        "anchor_name",
+        "item_type",
+        "item_name",
+        "shared",
+        "similarity",
+        "word_1",
+        "word_2",
+        "word_3"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "file",
+            "Harbor Tour",
+            "file",
+            "Ocean Waves",
+            2,
+            0.3333333333333333,
+            "harbor",
+            "gulls",
+            null
+          ],
+          [
+            "series",
+            "30 Rock",
+            "file",
+            "Late Show",
+            3,
+            0.44999999999999996,
+            "studio",
+            "sketch",
+            "liz"
+          ]
+        ]
+      }
+    }
+  ],
+  "checks": []
+}

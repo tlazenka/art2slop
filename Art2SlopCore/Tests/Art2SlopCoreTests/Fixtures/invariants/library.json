@@ -1,0 +1,237 @@
+{
+  "description": "Library sync keeps paths inside Documents, gives a repeated episode identity to only one file, keeps probe results consistent, and moves a renamed episode's row instead of creating a second one.",
+  "bootstrapAt": 1796176800000000,
+  "operations": [
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000009",
+        "relative_path": "../escape.mp4",
+        "title": "Escape",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 10,
+        "content_modified_us": 1796176800000000,
+        "now_us": 1796176800000000
+      },
+      "expectError": "CHECK constraint failed"
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000001",
+        "relative_path": "Show - S01E01.mp4",
+        "title": "Show S1:E1",
+        "series_name": "Show",
+        "season_number": 1,
+        "episode_number": 1,
+        "episode_key": "show|1|1",
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796176800000000,
+        "now_us": 1796176800000000
+      },
+      "expect": 1
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000002",
+        "relative_path": "Show - S01E01 copy.mp4",
+        "title": "Show S1:E1 copy",
+        "series_name": "Show",
+        "season_number": 1,
+        "episode_number": 1,
+        "episode_key": "show|1|1",
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796176800000000,
+        "now_us": 1796176800000000
+      },
+      "expect": 1
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000001",
+        "probe_status": "playable",
+        "duration_ms": 1200000,
+        "has_video": 1,
+        "has_audio": 1
+      },
+      "expect": 1
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000001",
+        "probe_status": "playable",
+        "duration_ms": 5,
+        "has_video": 1,
+        "has_audio": 1
+      },
+      "expect": 0
+    },
+    {
+      "op": "sql",
+      "sql": "UPDATE media_item SET duration_ms = NULL WHERE media_id = '55555555-5555-4555-8555-000000000001';",
+      "expectError": "CHECK constraint failed"
+    },
+    {
+      "op": "sql",
+      "sql": "UPDATE media_item SET has_video = 0, has_audio = 0 WHERE media_id = '55555555-5555-4555-8555-000000000001';",
+      "expectError": "CHECK constraint failed"
+    },
+    {
+      "op": "statement",
+      "name": "progress_save",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000001",
+        "position_ms": 600000,
+        "now_us": 1796176800000000
+      },
+      "expect": 1
+    },
+    {
+      "op": "statement",
+      "name": "media_mark_missing",
+      "parameters": {
+        "present_paths_json": {
+          "$json": [
+            "Show - S01E01 copy.mp4",
+            "Show - S01E01 (renamed).mp4"
+          ]
+        }
+      },
+      "expect": 1
+    },
+    {
+      "op": "statement",
+      "name": "media_relocate_episode",
+      "parameters": {
+        "relative_path": "Show - S01E01 (renamed).mp4",
+        "episode_key": "show|1|1",
+        "file_size_bytes": 1001,
+        "content_modified_us": 1796176860000000,
+        "now_us": 1796176860000000
+      },
+      "expect": 1
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000003",
+        "relative_path": "Show - S01E01 (renamed).mp4",
+        "title": "Show S1:E1",
+        "series_name": "Show",
+        "season_number": 1,
+        "episode_number": 1,
+        "episode_key": "show|1|1",
+        "file_size_bytes": 1001,
+        "content_modified_us": 1796176860000000,
+        "now_us": 1796176860000000
+      },
+      "expect": 1
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000004",
+        "relative_path": "Show - S01E01 copy.mp4",
+        "title": "Show S1:E1 copy",
+        "series_name": "Show",
+        "season_number": 1,
+        "episode_number": 1,
+        "episode_key": "show|1|1",
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796176800000000,
+        "now_us": 1796176860000000
+      },
+      "expect": 1
+    }
+  ],
+  "checks": [
+    {
+      "query": "library_items",
+      "select": [
+        "media_id",
+        "relative_path",
+        "series_name",
+        "probe_status",
+        "position_ms"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "55555555-5555-4555-8555-000000000001",
+            "Show - S01E01 (renamed).mp4",
+            "Show",
+            "pending",
+            600000
+          ],
+          [
+            "55555555-5555-4555-8555-000000000002",
+            "Show - S01E01 copy.mp4",
+            null,
+            "pending",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "query": "media_by_path",
+      "parameters": {
+        "relative_path": "Show - S01E01 copy.mp4"
+      },
+      "select": [
+        "media_id",
+        "added_us",
+        "last_seen_us",
+        "availability"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "55555555-5555-4555-8555-000000000002",
+            1796176800000000,
+            1796176860000000,
+            "present"
+          ]
+        ]
+      }
+    },
+    {
+      "query": "pending_probes",
+      "expect": {
+        "rows": [
+          [
+            "55555555-5555-4555-8555-000000000001",
+            "Show - S01E01 (renamed).mp4"
+          ],
+          [
+            "55555555-5555-4555-8555-000000000002",
+            "Show - S01E01 copy.mp4"
+          ]
+        ]
+      }
+    },
+    {
+      "sql": "SELECT COUNT(*) FROM media_search",
+      "expect": {
+        "rows": [
+          [
+            2
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "description": "Timer and clock limits without an item limit, fading, audio only.",
+  "valid": true,
+  "document": {
+    "version": 1,
+    "order": {
+      "mode": "in_order",
+      "resumeFromSavedPosition": true
+    },
+    "stop": {
+      "finishCurrentItem": false,
+      "extendOnInteraction": true,
+      "afterMinutes": 45,
+      "atLocalTime": {
+        "hour": 23,
+        "minute": 30
+      }
+    },
+    "fade": {
+      "enabled": true,
+      "durationSeconds": 120
+    },
+    "repeat": "off",
+    "display": {
+      "mode": "audio_only",
+      "keepScreenAwake": false
+    }
+  }
+}

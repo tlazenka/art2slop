@@ -25,7 +25,7 @@
                             <img src="@url" alt="@pet.name.getOrElse(s"Pet ${pet.id}")">
                         }
                         case None => {
-                            <img src="@routes.Assets.versioned("images/placeholder.png")" alt="">
+                            <img src="@legacy.controllers.routes.Assets.versioned("images/placeholder.png")" alt="">
                         }
                     }
                     </div>
@@ -66,6 +66,6 @@
                 }
             </nav>
         </main>
-        <script src="@routes.Assets.versioned("javascripts/wallet.js")" defer></script>
+        <script src="@legacy.controllers.routes.Assets.versioned("javascripts/wallet.js")" defer></script>
     </body>
 </html>

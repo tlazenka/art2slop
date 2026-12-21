@@ -1,0 +1,64 @@
+{
+  "events": [
+    {"local":"2026-01-01 09:00:00", "utc_offset":0, "name":"app_launch", "parameters":{}},
+    {"local":"2026-01-01 09:01:00", "utc_offset":0, "name":"play_episode", "parameters":{"origin":"manual"}},
+    {"local":"2026-01-01 09:02:00", "utc_offset":0, "name":"play_pause", "parameters":{}},
+    {"local":"2026-01-01 09:03:00", "utc_offset":0, "name":"play_pause", "parameters":{}},
+    {"local":"2026-01-02 09:00:00", "utc_offset":0, "name":"app_launch", "parameters":{}},
+    {"local":"2026-01-02 09:01:00", "utc_offset":0, "name":"play_media", "parameters":{"origin":"autoplay"}},
+    {"local":"2026-01-02 09:02:00", "utc_offset":0, "name":"playback_time", "parameters":{"seconds":60}},
+    {"local":"2026-01-02 09:03:00", "utc_offset":0, "name":"play_pause", "parameters":{}},
+    {"local":"2026-01-02 09:04:00", "utc_offset":0, "name":"feature_prompt_shown", "parameters":{"prompt_id":"another_tip"}},
+    {"local":"2026-01-02 09:05:00", "utc_offset":0, "name":"play_pause", "parameters":{}},
+    {"local":"2026-01-03 09:00:00", "utc_offset":0, "name":"app_launch", "parameters":{}},
+    {"local":"2026-01-03 09:01:00", "utc_offset":0, "name":"feature_prompt_shown", "parameters":{"prompt_id":"bluetooth_button"}},
+    {"local":"2026-01-04 09:00:00", "utc_offset":0, "name":"app_launch", "parameters":{}},
+    {"local":"2026-01-04 09:01:00", "utc_offset":0, "name":"play_pause", "parameters":{}}
+  ],
+  "cases": [
+    {
+      "name":"One launch and three taps",
+      "start":{"at":"2026-01-01 09:01:00","offset":0}, "end":{"at":"2026-01-02 09:04:00","offset":0},
+      "fallback_offset":0, "today":"2026-01-02", "limit":1,
+      "expected":{"feature_prompt":[]}
+    },
+    {
+      "name":"Two launches and two taps, even with playback starts and elapsed time",
+      "start":null, "end":{"at":"2026-01-02 09:03:00","offset":0},
+      "fallback_offset":0, "today":"2026-01-02", "limit":1,
+      "expected":{"feature_prompt":[]}
+    },
+    {
+      "name":"The third tap completes the rule",
+      "start":null, "end":{"at":"2026-01-02 09:04:00","offset":0},
+      "fallback_offset":0, "today":"2026-01-02", "limit":1,
+      "expected":{"feature_prompt":[{
+        "id":"bluetooth_button",
+        "title":"Connect a Bluetooth button",
+        "message":"Use a physical button to play or pause without reaching for the screen.",
+        "note":"This demo uses a simulated Flic button. No Bluetooth hardware is needed.",
+        "reason":"This tip appears after 2 app launches and 3 taps on Play/Pause.",
+        "activity":"On this device · 2 launches · 3 taps"
+      }]}
+    },
+    {
+      "name":"Above both thresholds and only a different tip has appeared",
+      "start":null, "end":{"at":"2026-01-03 09:01:00","offset":0},
+      "fallback_offset":0, "today":"2026-01-03", "limit":1,
+      "expected":{"feature_prompt":[{
+        "id":"bluetooth_button",
+        "title":"Connect a Bluetooth button",
+        "message":"Use a physical button to play or pause without reaching for the screen.",
+        "note":"This demo uses a simulated Flic button. No Bluetooth hardware is needed.",
+        "reason":"This tip appears after 2 app launches and 3 taps on Play/Pause.",
+        "activity":"On this device · 3 launches · 4 taps"
+      }]}
+    },
+    {
+      "name":"A later launch and tap do not repeat the tip",
+      "start":null, "end":null,
+      "fallback_offset":0, "today":"2026-01-04", "limit":1,
+      "expected":{"feature_prompt":[]}
+    }
+  ]
+}

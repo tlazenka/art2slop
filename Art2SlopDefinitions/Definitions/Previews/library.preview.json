@@ -1,0 +1,144 @@
+{
+  "Series": [
+    {
+      "key": "new girl",
+      "seriesName": "New Girl",
+      "artworkUrl": "https://static.tvmaze.com/uploads/images/medium_portrait/481/1202650.jpg",
+      "episodes": [
+        {
+          "identity": "new girl\n1\n1",
+          "seriesName": "New Girl",
+          "seasonNumber": 1,
+          "episodeNumber": 1,
+          "localUrl": "file:///Documents/New%20Girl%20-%20S01E01.mp4",
+          "timeWatched": 754,
+          "probeStatus": "playable",
+          "duration": 1290.0,
+          "hasVideo": true,
+          "artworkUrl": "https://static.tvmaze.com/uploads/images/medium_landscape/565/1412735.jpg",
+          "details": {
+            "title": "Pilot",
+            "summary": "Jess moves in with three single guys after a breakup, and they set out to cheer her up."
+          }
+        },
+        {
+          "identity": "new girl\n1\n2",
+          "seriesName": "New Girl",
+          "seasonNumber": 1,
+          "episodeNumber": 2,
+          "localUrl": "file:///Documents/New%20Girl%20-%20S01E02.mp4",
+          "timeWatched": 0,
+          "probeStatus": "playable",
+          "duration": 1288.5,
+          "hasVideo": true,
+          "artworkUrl": "https://static.tvmaze.com/uploads/images/medium_landscape/565/1412736.jpg",
+          "details": {
+            "title": "Kryptonite",
+            "summary": "Jess goes back to her old apartment to collect her things, and the guys come along."
+          }
+        },
+        {
+          "identity": "new girl\n1\n3",
+          "seriesName": "New Girl",
+          "seasonNumber": 1,
+          "episodeNumber": 3,
+          "localUrl": "file:///Documents/New%20Girl%20-%20S01E03.mp4",
+          "timeWatched": 0,
+          "probeStatus": "playable",
+          "duration": 1302.0,
+          "hasVideo": true,
+          "artworkUrl": "https://static.tvmaze.com/uploads/images/medium_landscape/565/1412737.jpg",
+          "details": {
+            "title": "Wedding"
+          }
+        }
+      ]
+    },
+    {
+      "key": "30 rock",
+      "seriesName": "30 Rock",
+      "artworkUrl": "https://static.tvmaze.com/uploads/images/medium_portrait/467/1167896.jpg",
+      "episodes": [
+        {
+          "identity": "30 rock\n1\n1",
+          "seriesName": "30 Rock",
+          "seasonNumber": 1,
+          "episodeNumber": 1,
+          "localUrl": "file:///Documents/30%20Rock%20-%20S01E01.mp4",
+          "timeWatched": 1290,
+          "probeStatus": "playable",
+          "duration": 1297.0,
+          "hasVideo": true,
+          "artworkUrl": "https://static.tvmaze.com/uploads/images/medium_landscape/203/507618.jpg",
+          "details": {
+            "title": "Pilot",
+            "summary": "A sketch show's head writer gets a new boss from the network, who has plans for her show."
+          }
+        },
+        {
+          "identity": "30 rock\n1\n2",
+          "seriesName": "30 Rock",
+          "seasonNumber": 1,
+          "episodeNumber": 2,
+          "localUrl": "file:///Documents/30%20Rock%20-%20S01E02.mp4",
+          "timeWatched": 312,
+          "probeStatus": "playable",
+          "duration": 1301.0,
+          "hasVideo": true,
+          "artworkUrl": "https://static.tvmaze.com/uploads/images/medium_landscape/203/507620.jpg",
+          "details": {
+            "title": "The Aftermath"
+          }
+        },
+        {
+          "identity": "30 rock\n1\n3",
+          "seriesName": "30 Rock",
+          "seasonNumber": 1,
+          "episodeNumber": 3,
+          "localUrl": "file:///Documents/30%20Rock%20-%20S01E03.mp4",
+          "timeWatched": 0,
+          "probeStatus": "playable",
+          "duration": 1312.0,
+          "hasVideo": true
+        }
+      ]
+    },
+    {
+      "key": "parks and recreation",
+      "seriesName": "Parks and Recreation",
+      "artworkUrl": "https://static.tvmaze.com/uploads/images/medium_portrait/481/1204341.jpg",
+      "episodes": [
+        {
+          "identity": "parks and recreation\n1\n1",
+          "seriesName": "Parks and Recreation",
+          "seasonNumber": 1,
+          "episodeNumber": 1,
+          "localUrl": "file:///Documents/Parks%20and%20Recreation%20-%20S01E01.mp4",
+          "timeWatched": 0,
+          "probeStatus": "playable",
+          "duration": 1335.0,
+          "hasVideo": true,
+          "artworkUrl": "https://static.tvmaze.com/uploads/images/medium_landscape/8/20333.jpg",
+          "details": {
+            "title": "Make My Pit a Park"
+          }
+        },
+        {
+          "identity": "parks and recreation\n1\n2",
+          "seriesName": "Parks and Recreation",
+          "seasonNumber": 1,
+          "episodeNumber": 2,
+          "localUrl": "file:///Documents/Parks%20and%20Recreation%20-%20S01E02.mp4",
+          "timeWatched": 0,
+          "probeStatus": "playable",
+          "duration": 1318.0,
+          "hasVideo": true,
+          "artworkUrl": "https://static.tvmaze.com/uploads/images/medium_landscape/8/20334.jpg",
+          "details": {
+            "title": "Canvassing"
+          }
+        }
+      ]
+    }
+  ]
+}

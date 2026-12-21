@@ -1,0 +1,57 @@
+{
+  "rules": [
+    {
+      "entity": "Episode",
+      "name": "code",
+      "template": "S{seasonNumber}:E{episodeNumber}"
+    },
+    {
+      "duration": {
+        "field": "duration",
+        "style": "clock",
+        "unit": "seconds"
+      },
+      "entity": "Episode",
+      "name": "lengthText"
+    }
+  ],
+  "schema": "urn:tvblaster:library:1",
+  "screens": [
+    {
+      "destination": {
+        "items": "episodes",
+        "screen": "episodes",
+        "title": "seriesName"
+      },
+      "entity": "Series",
+      "id": "library",
+      "presentation": "horizontalPager",
+      "row": {
+        "artwork": "artworkUrl",
+        "title": {
+          "field": "seriesName"
+        }
+      },
+      "title": "Library"
+    },
+    {
+      "entity": "Episode",
+      "id": "episodes",
+      "presentation": "list",
+      "row": {
+        "artwork": "artworkUrl",
+        "subtitle": {
+          "rule": "lengthText"
+        },
+        "title": {
+          "fallback": {
+            "rule": "code"
+          },
+          "field": "details/title"
+        }
+      },
+      "title": "Episodes"
+    }
+  ],
+  "version": 1
+}

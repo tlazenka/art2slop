@@ -1,7 +1,76 @@
 name: muttniks
 
 services:
+  # art2slop uses its own cluster. The demo tests reset their public schema.
+  tv-db:
+    image: postgres:18-alpine
+    networks: [television]
+    ports:
+      - "127.0.0.1:${TV_DB_PORT:-5433}:5432"
+    command: ["postgres", "-c", "hba_file=/etc/tv-pg_hba.conf"]
+    environment:
+      POSTGRES_DB: tvblaster
+      POSTGRES_USER: tv_owner
+      POSTGRES_PASSWORD: ${TV_DB_PASSWORD:-local-tv-owner}
+      TV_API_PASSWORD: &tv-api-password ${TV_API_PASSWORD:-local-tv-api}
+      TV_DASHBOARD_PASSWORD: &tv-report-password ${TV_DASHBOARD_PASSWORD:-local-tv-reports}
+    volumes:
+      - tv-data:/var/lib/postgresql
+      - ./app/db/television/pg_hba.conf:/etc/tv-pg_hba.conf:ro
+      - ./app/db/television/001_cloud.sql:/docker-entrypoint-initdb.d/001_cloud.sql:ro
+      - ./app/db/television/002_recommendations.sql:/docker-entrypoint-initdb.d/002_recommendations.sql:ro
+      - ./app/db/television/003_username.sql:/docker-entrypoint-initdb.d/003_username.sql:ro
+      - ./app/db/television/004_logins.sql:/docker-entrypoint-initdb.d/004_logins.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tv_owner", "-d", "tvblaster"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # initdb scripts only run on empty volumes. Install notifications for existing data too.
+  tv-dashboard-init:
+    image: postgres:18-alpine
+    networks: [television]
+    depends_on:
+      tv-db:
+        condition: service_healthy
+    volumes:
+      - ./app/db/television/005_dashboard_changes.sql:/dashboard.sql:ro
+    command: ["psql", "-X", "-w", "-h", "tv-db", "-U", "tv_owner", "-d", "tvblaster", "-v", "ON_ERROR_STOP=1", "-f", "/dashboard.sql"]
+
+  app:
+    networks: [television]
+    build: &play-build
+      context: .
+      dockerfile: Dockerfile.app
+    environment:
+      PGHOST: tv-db
+      PGDATABASE: tvblaster
+      TV_API_PASSWORD: *tv-api-password
+      TV_DASHBOARD_PASSWORD: *tv-report-password
+      # Local dashboard login. An explicitly empty password disables it.
+      TV_OPERATOR_PASSWORD: ${TV_OPERATOR_PASSWORD-tvblaster}
+      TV_PUBLIC_HOST:
+      PLAY_HTTP_SECRET_KEY:
+      MUTTNIKS_MAVEN_REPO: /workspace/maven-repo
+    ports:
+      - "127.0.0.1:${TV_PORT:-9000}:9000"
+    volumes:
+      - ./app:/workspace/app
+      - app-sbt-cache:/root/.sbt
+      - app-coursier-cache:/root/.cache/coursier
+    depends_on:
+      tv-dashboard-init:
+        condition: service_completed_successfully
+    healthcheck: &play-health
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 30s
+
   db:
+    profiles: ["legacy", "test"]
     image: postgres:18-alpine
     environment:
       POSTGRES_DB: muttniks
@@ -18,6 +87,7 @@ services:
       - db-data:/var/lib/postgresql
 
   anvil:
+    profiles: ["legacy", "test"]
     image: ghcr.io/foundry-rs/foundry:v1.8.3
     entrypoint: ["anvil"]
     command: ["--host", "0.0.0.0", "--chain-id", "31337", "--block-time", "1"]
@@ -29,7 +99,8 @@ services:
       timeout: 3s
       retries: 30
 
-  contracts:
+  contracts: &contracts
+    profiles: ["legacy", "test"]
     build:
       context: .
       dockerfile: Dockerfile.contracts
@@ -54,17 +125,16 @@ services:
     restart: "no"
 
   contracts-test:
-    extends:
-      service: contracts
+    <<: *contracts
     profiles: ["test"]
     command: ["test"]
-    depends_on: !reset {}
+    depends_on: {}
 
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile.app
+  legacy-app:
+    profiles: ["legacy", "test"]
+    build: *play-build
     environment:
+      MUTTNIKS_LEGACY: "true"
       MUTTNIKS_JDBC_URL: jdbc:postgresql://db:5432/muttniks
       MUTTNIKS_DB_HOST: db
       MUTTNIKS_DB_PORT: "5432"
@@ -85,9 +155,8 @@ services:
       MUTTNIKS_MAVEN_REPO: /workspace/maven-repo
       PLAY_HTTP_SECRET_KEY: ${PLAY_HTTP_SECRET_KEY:-2f6b7d3c9a4e8f1b5c0d7a2e6f9b3c8d1a5e7f0c4b8d2a6e9c3f7b1d5a8e0c4f}
     ports:
-      - "9000:9000"
+      - "127.0.0.1:9001:9000"
     volumes:
-      - ./app:/workspace/app
       - app-sbt-cache:/root/.sbt
       - app-coursier-cache:/root/.cache/coursier
     depends_on:
@@ -97,12 +166,7 @@ services:
         condition: service_healthy
       contracts:
         condition: service_completed_successfully
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/health >/dev/null || exit 1"]
-      interval: 5s
-      timeout: 3s
-      retries: 60
-      start_period: 30s
+    healthcheck: *play-health
 
   likes-test:
     profiles: ["test"]
@@ -126,7 +190,7 @@ services:
     volumes:
       - ./integration_tests:/workspace/integration_tests
     environment:
-      API_BASE: http://app:9000
+      API_BASE: http://legacy-app:9000
       RPC_URL: http://anvil:8545
       ADOPTION_ADDRESS: "0x5FbDB2315678afecb367f032d93F642f64180aa3"
     depends_on:
@@ -134,10 +198,11 @@ services:
         condition: service_healthy
       contracts:
         condition: service_completed_successfully
-      app:
+      legacy-app:
         condition: service_healthy
 
   postgres:
+    profiles: ["feed"]
     image: postgres:18
     environment:
       POSTGRES_USER: earthquake
@@ -154,6 +219,7 @@ services:
       retries: 20
 
   feed-server:
+    profiles: ["feed"]
     build:
       context: .
       dockerfile: Dockerfile
@@ -204,7 +270,11 @@ services:
     working_dir: /workspace
     command: ["swift", "test"]
 
+networks:
+  television: {}
+
 volumes:
+  tv-data:
   postgres-data:
   db-data:
   app-sbt-cache:

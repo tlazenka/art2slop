@@ -1,0 +1,20 @@
+{
+  "description": "uniqueItems.",
+  "valid": false,
+  "document": {
+    "version": 1,
+    "enabled": true,
+    "label": "Bedtime",
+    "time": {
+      "hour": 22,
+      "minute": 30
+    },
+    "weekdays": [
+      "monday",
+      "monday"
+    ],
+    "action": "start_playlist",
+    "playlistId": "11111111-1111-4111-8111-000000000001",
+    "preAlertMinutes": 5
+  }
+}

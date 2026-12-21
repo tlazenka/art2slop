@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+**/Signing.local.xcconfig
+**/.build
+**/*.xcodeproj
+**/.gradle
+**/target
+**/logs

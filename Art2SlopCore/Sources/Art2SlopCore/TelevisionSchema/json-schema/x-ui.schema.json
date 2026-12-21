@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:televisionblaster:x-ui:1",
+  "title": "art2slop x-ui vocabulary",
+  "description": "Presentation annotations stored under \"x-ui\". They never change validation. A document schema's root carries a form; its properties carry fields; workflow states and transitions carry labels. Every annotation carries a version.",
+  "$defs": {
+    "form": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "kind", "title", "presentation", "sections"],
+      "properties": {
+        "version": { "const": 1 },
+        "kind": { "const": "form" },
+        "title": { "type": "string", "minLength": 1 },
+        "presentation": {
+          "enum": ["sheet", "push"],
+          "description": "sheet: a modal sheet with Cancel/Save. push: a navigation destination."
+        },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/section" }
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "fields"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
+        "title": { "type": "string", "minLength": 1 },
+        "footer": { "type": "string", "minLength": 1 },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/pointer" }
+        },
+        "visibleWhen": { "$ref": "#/$defs/condition" }
+      }
+    },
+    "pointer": {
+      "description": "A JSON Pointer into the edited document. Only object members are addressed.",
+      "type": "string",
+      "pattern": "^(/[A-Za-z][A-Za-z0-9]*)+$"
+    },
+    "control": {
+      "description": "toggle: boolean. stepper: integer. slider: number. picker/segmented: enum. text: string. timeOfDay: common#/$defs/timeOfDay. weekdays: array of common#/$defs/weekday. playlist: a playlist UUID. hidden: not shown.",
+      "enum": ["toggle", "stepper", "slider", "picker", "segmented", "text", "timeOfDay", "weekdays", "multiPicker", "playlist", "hidden"]
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "control", "label"],
+      "properties": {
+        "version": { "const": 1 },
+        "control": { "$ref": "#/$defs/control" },
+        "label": { "type": "string", "minLength": 1 },
+        "help": { "type": "string", "minLength": 1 },
+        "unit": { "type": "string", "minLength": 1 },
+        "step": { "type": "number", "exclusiveMinimum": 0 },
+        "emptyLabel": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Shown for an optional member that is absent, e.g. \"No limit\". Its presence lets the form remove the member."
+        },
+        "optionLabels": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "visibleWhen": { "$ref": "#/$defs/condition" }
+      }
+    },
+    "condition": {
+      "description": "A single comparison against another member of the same document. This is the seed of the later business-rule DSL; keep it deliberately small.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pointer"],
+      "minProperties": 2,
+      "maxProperties": 2,
+      "properties": {
+        "pointer": { "$ref": "#/$defs/pointer" },
+        "equals": { "type": ["string", "number", "boolean"] },
+        "notEquals": { "type": ["string", "number", "boolean"] },
+        "in": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": ["string", "number", "boolean"] }
+        },
+        "present": { "type": "boolean" }
+      }
+    },
+    "workflowState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "label"],
+      "properties": {
+        "version": { "const": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "systemImage": { "type": "string", "minLength": 1 },
+        "tone": { "enum": ["neutral", "active", "success", "warning", "failure"] }
+      }
+    },
+    "workflowEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "label", "role"],
+      "properties": {
+        "version": { "const": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "role": {
+          "enum": ["primary", "secondary", "destructive", "automatic"],
+          "description": "automatic transitions come from system observations and are never offered as buttons."
+        },
+        "systemImage": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

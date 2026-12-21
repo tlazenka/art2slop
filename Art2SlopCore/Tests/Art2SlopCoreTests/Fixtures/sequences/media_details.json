@@ -1,0 +1,739 @@
+{
+  "description": "Details from transcripts. summary_pending lists present items with a complete transcript whose latest transcription has not finished, wherever it stopped; transcript_text reads the segments; media_details_replace writes the title, abstract, fun fact and keywords in one go, replacing earlier ones; a written title stands in for the scan's title in search, also across a rename, until it is replaced or goes stale; media_details lists every present item with nulls where nothing was written.",
+  "device": {
+    "tz": 0
+  },
+  "bootstrapAt": 1796100000000000,
+  "operations": [
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000011",
+        "relative_path": "Ocean Waves.mp4",
+        "title": "Ocean Waves",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796100000000001
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000011",
+        "probe_status": "playable",
+        "duration_ms": 600000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000012",
+        "relative_path": "Forest Walk.mov",
+        "title": "Forest Walk",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796100000000002
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000012",
+        "probe_status": "playable",
+        "duration_ms": 600000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000013",
+        "relative_path": "Rain.m4a",
+        "title": "Rain",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796100000000003
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000013",
+        "probe_status": "playable",
+        "duration_ms": 600000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "workflowCreate",
+      "kind": "transcription",
+      "instance": "77777777-7777-4777-8777-000000000011",
+      "subject": "66666666-6666-4666-8666-000000000011",
+      "incarnation": "99999999-9999-4999-8999-000000000011",
+      "context": {},
+      "at": 1796100000000010,
+      "expect": "created"
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000011",
+      "event": "start",
+      "command": "88888888-8888-4888-8888-000000000001",
+      "at": 1796100000000012,
+      "expect": "applied"
+    },
+    {
+      "op": "statement",
+      "name": "transcript_begin",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000011",
+        "locale": "en-US",
+        "engine": "speech_analyzer",
+        "now_us": 1796100000000013
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000011",
+        "ordinal": 0,
+        "start_ms": 0,
+        "end_ms": 2500,
+        "text": "Waves roll in over the harbor."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000011",
+        "ordinal": 1,
+        "start_ms": 3000,
+        "end_ms": 5500,
+        "text": "The tide turns at dusk."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_complete",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000011",
+        "word_count": 11
+      }
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000011",
+      "event": "transcribed",
+      "command": "88888888-8888-4888-8888-000000000002",
+      "at": 1796100000000014,
+      "expect": "applied",
+      "analytics": [
+        {
+          "event": "transcript_ready",
+          "params": {
+            "media_id": "66666666-6666-4666-8666-000000000011",
+            "locale": "en-US",
+            "word_count": 11,
+            "engine": "speech_analyzer"
+          }
+        }
+      ]
+    },
+    {
+      "op": "workflowCreate",
+      "kind": "transcription",
+      "instance": "77777777-7777-4777-8777-000000000012",
+      "subject": "66666666-6666-4666-8666-000000000012",
+      "incarnation": "99999999-9999-4999-8999-000000000012",
+      "context": {},
+      "at": 1796100000000020,
+      "expect": "created"
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000012",
+      "event": "start",
+      "command": "88888888-8888-4888-8888-000000000003",
+      "at": 1796100000000022,
+      "expect": "applied"
+    },
+    {
+      "op": "statement",
+      "name": "transcript_begin",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000012",
+        "locale": "en-US",
+        "engine": "sf_speech_recognizer",
+        "now_us": 1796100000000023
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000012",
+        "ordinal": 0,
+        "start_ms": 0,
+        "end_ms": 2500,
+        "text": "A long walk through the forest."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_complete",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000012",
+        "word_count": 6
+      }
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000012",
+      "event": "transcribed",
+      "command": "88888888-8888-4888-8888-000000000004",
+      "at": 1796100000000024,
+      "expect": "applied",
+      "analytics": [
+        {
+          "event": "transcript_ready",
+          "params": {
+            "media_id": "66666666-6666-4666-8666-000000000012",
+            "locale": "en-US",
+            "word_count": 6,
+            "engine": "sf_speech_recognizer"
+          }
+        }
+      ]
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000012",
+      "event": "failed",
+      "command": "88888888-8888-4888-8888-000000000005",
+      "at": 1796100000000025,
+      "expect": "applied"
+    },
+    {
+      "op": "workflowCreate",
+      "kind": "transcription",
+      "instance": "77777777-7777-4777-8777-000000000013",
+      "subject": "66666666-6666-4666-8666-000000000013",
+      "incarnation": "99999999-9999-4999-8999-000000000013",
+      "context": {},
+      "at": 1796100000000030,
+      "expect": "created"
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000013",
+      "event": "start",
+      "command": "88888888-8888-4888-8888-000000000006",
+      "at": 1796100000000032,
+      "expect": "applied"
+    },
+    {
+      "op": "statement",
+      "name": "transcript_begin",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000013",
+        "locale": "en-US",
+        "engine": "speech_analyzer",
+        "now_us": 1796100000000033
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_segment_append",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000013",
+        "ordinal": 0,
+        "start_ms": 0,
+        "end_ms": 2500,
+        "text": "Rain on the roof."
+      }
+    },
+    {
+      "op": "statement",
+      "name": "transcript_complete",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000013",
+        "word_count": 4
+      }
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000013",
+      "event": "deferred",
+      "command": "88888888-8888-4888-8888-000000000007",
+      "at": 1796100000000034,
+      "expect": "applied"
+    },
+    {
+      "op": "check",
+      "query": "summary_pending",
+      "parameters": {
+        "limit": 10
+      },
+      "select": [
+        "media_id",
+        "locale",
+        "engine",
+        "word_count",
+        "instance_id",
+        "state"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000011",
+            "en-US",
+            "speech_analyzer",
+            11,
+            "77777777-7777-4777-8777-000000000011",
+            "summarizing"
+          ],
+          [
+            "66666666-6666-4666-8666-000000000012",
+            "en-US",
+            "sf_speech_recognizer",
+            6,
+            "77777777-7777-4777-8777-000000000012",
+            "failed"
+          ],
+          [
+            "66666666-6666-4666-8666-000000000013",
+            "en-US",
+            "speech_analyzer",
+            4,
+            "77777777-7777-4777-8777-000000000013",
+            "queued"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "query": "transcript_text",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000011"
+      },
+      "select": [
+        "ordinal",
+        "start_ms",
+        "end_ms",
+        "text"
+      ],
+      "expect": {
+        "rows": [
+          [
+            0,
+            0,
+            2500,
+            "Waves roll in over the harbor."
+          ],
+          [
+            1,
+            3000,
+            5500,
+            "The tide turns at dusk."
+          ]
+        ]
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_details_replace",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000011",
+        "model": "foundation_models",
+        "now_us": 1796100000000040,
+        "summaries_json": {
+          "$json": [
+            {
+              "kind": "title",
+              "text": "Waves at Dusk"
+            },
+            {
+              "kind": "abstract",
+              "text": "Waves come into a harbor as the tide turns at dusk."
+            },
+            {
+              "kind": "fun_fact",
+              "text": "The tide turns twice a day."
+            }
+          ]
+        },
+        "keywords_json": {
+          "$json": [
+            {
+              "keyword": "harbor",
+              "kind": "place",
+              "weight": 1
+            },
+            {
+              "keyword": "tide",
+              "kind": "topic",
+              "weight": 0.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "workflowApply",
+      "instance": "77777777-7777-4777-8777-000000000011",
+      "event": "summarized",
+      "command": "88888888-8888-4888-8888-000000000008",
+      "at": 1796100000000041,
+      "expect": "applied",
+      "analytics": [
+        {
+          "event": "summary_ready",
+          "params": {
+            "media_id": "66666666-6666-4666-8666-000000000011",
+            "model": "foundation_models"
+          }
+        }
+      ]
+    },
+    {
+      "op": "check",
+      "query": "summary_pending",
+      "parameters": {
+        "limit": 10
+      },
+      "select": [
+        "media_id",
+        "locale",
+        "engine",
+        "word_count",
+        "instance_id",
+        "state"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000012",
+            "en-US",
+            "sf_speech_recognizer",
+            6,
+            "77777777-7777-4777-8777-000000000012",
+            "failed"
+          ],
+          [
+            "66666666-6666-4666-8666-000000000013",
+            "en-US",
+            "speech_analyzer",
+            4,
+            "77777777-7777-4777-8777-000000000013",
+            "queued"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "query": "media_details",
+      "parameters": {},
+      "select": [
+        "relative_path",
+        "title",
+        "abstract",
+        "fun_fact",
+        "keywords"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "Forest Walk.mov",
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "Ocean Waves.mp4",
+            "Waves at Dusk",
+            "Waves come into a harbor as the tide turns at dusk.",
+            "The tide turns twice a day.",
+            "harbor\ntide"
+          ],
+          [
+            "Rain.m4a",
+            null,
+            null,
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "sql": "SELECT media_id FROM media_search WHERE media_search MATCH 'title:dusk' ORDER BY media_id",
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000011"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "sql": "SELECT media_id FROM media_search WHERE media_search MATCH 'summary:harbor' ORDER BY media_id",
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000011"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "sql": "SELECT media_id FROM media_search WHERE media_search MATCH 'title:ocean' ORDER BY media_id",
+      "expect": {
+        "rows": []
+      }
+    },
+    {
+      "op": "sql",
+      "sql": "UPDATE media_item SET title = 'Renamed Waves' WHERE media_id = '66666666-6666-4666-8666-000000000011';"
+    },
+    {
+      "op": "check",
+      "sql": "SELECT media_id FROM media_search WHERE media_search MATCH 'title:dusk' ORDER BY media_id",
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000011"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_details_replace",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000011",
+        "model": "extractive",
+        "now_us": 1796100000000050,
+        "summaries_json": {
+          "$json": [
+            {
+              "kind": "abstract",
+              "text": "Waves roll in over the harbor."
+            }
+          ]
+        },
+        "keywords_json": {
+          "$json": [
+            {
+              "keyword": "harbor",
+              "kind": "place",
+              "weight": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "check",
+      "sql": "SELECT media_id FROM media_search WHERE media_search MATCH 'title:renamed' ORDER BY media_id",
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000011"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "sql": "SELECT media_id FROM media_search WHERE media_search MATCH 'title:dusk' ORDER BY media_id",
+      "expect": {
+        "rows": []
+      }
+    },
+    {
+      "op": "check",
+      "sql": "SELECT kind, model FROM media_summary WHERE media_id = '66666666-6666-4666-8666-000000000011' ORDER BY kind",
+      "expect": {
+        "rows": [
+          [
+            "abstract",
+            "extractive"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_details_replace",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000012",
+        "model": "extractive",
+        "now_us": 1796100000000060,
+        "summaries_json": {
+          "$json": [
+            {
+              "kind": "abstract",
+              "text": "One."
+            },
+            {
+              "kind": "abstract",
+              "text": "Two."
+            }
+          ]
+        },
+        "keywords_json": {
+          "$json": []
+        }
+      },
+      "expectError": "UNIQUE constraint failed"
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000011",
+        "relative_path": "Ocean Waves.mp4",
+        "title": "Ocean Waves",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 2000,
+        "content_modified_us": 1795000000000000,
+        "now_us": 1796100000000070
+      }
+    },
+    {
+      "op": "check",
+      "sql": "SELECT media_id FROM media_search WHERE media_search MATCH 'summary:harbor' ORDER BY media_id",
+      "expect": {
+        "rows": []
+      }
+    },
+    {
+      "op": "check",
+      "sql": "SELECT media_id FROM media_search WHERE media_search MATCH 'title:renamed' ORDER BY media_id",
+      "expect": {
+        "rows": [
+          [
+            "66666666-6666-4666-8666-000000000011"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "check",
+      "sql": "SELECT COUNT(*) FROM media_keyword WHERE media_id = '66666666-6666-4666-8666-000000000011'",
+      "expect": {
+        "rows": [
+          [
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "checks": [
+    {
+      "query": "workflow_history",
+      "parameters": {
+        "instance_id": "77777777-7777-4777-8777-000000000011"
+      },
+      "select": [
+        "event",
+        "destination"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "start",
+            "transcribing"
+          ],
+          [
+            "transcribed",
+            "summarizing"
+          ],
+          [
+            "summarized",
+            "complete"
+          ]
+        ]
+      }
+    },
+    {
+      "sql": "SELECT event_name, COUNT(*) FROM ga_event WHERE event_name IN ('transcript_ready', 'summary_ready') GROUP BY event_name ORDER BY event_name",
+      "expect": {
+        "rows": [
+          [
+            "summary_ready",
+            1
+          ],
+          [
+            "transcript_ready",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "query": "transcription_history",
+      "parameters": {
+        "media_id": "66666666-6666-4666-8666-000000000012"
+      },
+      "select": [
+        "source",
+        "event",
+        "destination"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "queued",
+            "start",
+            "transcribing"
+          ],
+          [
+            "transcribing",
+            "transcribed",
+            "summarizing"
+          ],
+          [
+            "summarizing",
+            "failed",
+            "failed"
+          ]
+        ]
+      }
+    }
+  ]
+}

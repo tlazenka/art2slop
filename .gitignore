@@ -60,7 +60,6 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
-Demos/Earthquakes.xcodeproj
 Demos/Info.plist
 
 /.idea
@@ -187,4 +186,12 @@ kotlin-ide/
 .bsp
 __pycache__
 sol/broadcast
-Demos/MuttniksDemos.xcodeproj
+Demos/*.xcodeproj
+Demos/Configuration/Signing.local.xcconfig
+Demos/art2slop/Info.plist
+Demos/art2slop/art2slop.entitlements
+Demos/art2slopShare/Info.plist
+Demos/art2slopShare/art2slopShare.entitlements
+.env
+app/play/logs/
+app/play/RUNNING_PID

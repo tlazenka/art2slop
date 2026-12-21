@@ -1,0 +1,261 @@
+{
+  "description": "Fun notifications at 22:00 on Dec 10 (UTC-5) with the default preferences (two a day, quiet 00:00-07:00): the usual bedtime is the median of the last 30 days (22:30), so a nudge is due, as a plug-in reminder at 20% battery without charging; three nights in a row make a streak; Rain preceded sleep within 15 and 5 minutes; a new video has a transcript and a fun fact. Logged candidate keys never repeat, the daily limit counts local days, and quiet hours or a disabled switch suppress everything.",
+  "device": {
+    "tz": -18000
+  },
+  "bootstrapAt": 1796140800000000,
+  "operations": [
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000051",
+        "relative_path": "Rain.mp4",
+        "title": "Rain",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796144400000000,
+        "now_us": 1796144400000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000051",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000052",
+        "relative_path": "Lecture.mp4",
+        "title": "Lecture",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796871600000000,
+        "now_us": 1796871600000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000052",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "record",
+      "event": "sleep_session_start",
+      "at": 1796700600000000,
+      "params": {
+        "sleep_session_id": "22222222-2222-4222-8222-000000000007",
+        "playlist_id": "11111111-1111-4111-8111-000000000001",
+        "order_mode": "in_order",
+        "start_trigger": "manual"
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_start",
+      "at": 1796700600000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000051",
+        "video_title": "Rain",
+        "video_duration": 1800,
+        "video_current_time": 0,
+        "video_provider": "local",
+        "sleep_session_id": "22222222-2222-4222-8222-000000000007"
+      }
+    },
+    {
+      "op": "statement",
+      "name": "sleep_sample_upsert",
+      "parameters": {
+        "sample_id": "99999999-9999-4999-8999-000000000071",
+        "start_us": 1796701500000000,
+        "end_us": 1796727600000000,
+        "stage": "asleep_core",
+        "source_name": "Apple Watch",
+        "now_us": 1796727600000000
+      }
+    },
+    {
+      "op": "record",
+      "event": "sleep_session_start",
+      "at": 1796787600000000,
+      "params": {
+        "sleep_session_id": "22222222-2222-4222-8222-000000000008",
+        "playlist_id": "11111111-1111-4111-8111-000000000001",
+        "order_mode": "in_order",
+        "start_trigger": "manual"
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_start",
+      "at": 1796787600000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000051",
+        "video_title": "Rain",
+        "video_duration": 1800,
+        "video_current_time": 0,
+        "video_provider": "local",
+        "sleep_session_id": "22222222-2222-4222-8222-000000000008"
+      }
+    },
+    {
+      "op": "statement",
+      "name": "sleep_sample_upsert",
+      "parameters": {
+        "sample_id": "99999999-9999-4999-8999-000000000072",
+        "start_us": 1796787900000000,
+        "end_us": 1796814000000000,
+        "stage": "asleep_core",
+        "source_name": "Apple Watch",
+        "now_us": 1796814000000000
+      }
+    },
+    {
+      "op": "record",
+      "event": "sleep_session_start",
+      "at": 1796872800000000,
+      "params": {
+        "sleep_session_id": "22222222-2222-4222-8222-000000000009",
+        "playlist_id": "11111111-1111-4111-8111-000000000001",
+        "order_mode": "in_order",
+        "start_trigger": "manual"
+      }
+    },
+    {
+      "op": "sql",
+      "sql": "INSERT INTO transcript (media_id, status, locale, engine, word_count, created_us) VALUES ('55555555-5555-4555-8555-000000000052', 'complete', 'en-US', 'fixture', 1200, 1796914800000000);"
+    },
+    {
+      "op": "sql",
+      "sql": "INSERT INTO media_summary (media_id, kind, model, text, created_us) VALUES ('55555555-5555-4555-8555-000000000052', 'fun_fact', 'fixture', 'Octopuses have three hearts.', 1796785200000000);"
+    }
+  ],
+  "checks": [
+    {
+      "query": "notification_candidates",
+      "parameters": {
+        "now_us": 1796958000000000,
+        "tz_offset_seconds": -18000,
+        "battery_percent": 20,
+        "is_charging": 0,
+        "default_preferences_json": {
+          "$resource": "defaults/notification-preferences.json"
+        }
+      },
+      "expect": {
+        "columns": [
+          "category",
+          "candidate_key",
+          "priority",
+          "subject_id",
+          "variant",
+          "detail_int"
+        ],
+        "rows": [
+          [
+            "bedtime_nudge",
+            "bedtime_nudge:20797",
+            1,
+            null,
+            "plug_in",
+            1350
+          ],
+          [
+            "streak",
+            "streak:20797",
+            2,
+            null,
+            "nights",
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "query": "notification_candidates",
+      "parameters": {
+        "now_us": 1796958000000000,
+        "tz_offset_seconds": -18000,
+        "battery_percent": 20,
+        "is_charging": 1,
+        "default_preferences_json": {
+          "$resource": "defaults/notification-preferences.json"
+        }
+      },
+      "select": [
+        "variant"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "wind_down"
+          ],
+          [
+            "nights"
+          ]
+        ]
+      }
+    },
+    {
+      "query": "notification_candidates",
+      "parameters": {
+        "now_us": 1796955600000000,
+        "tz_offset_seconds": -18000,
+        "battery_percent": 20,
+        "is_charging": 0,
+        "default_preferences_json": {
+          "$resource": "defaults/notification-preferences.json"
+        }
+      },
+      "select": [
+        "category"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "streak"
+          ],
+          [
+            "sleep_insight"
+          ]
+        ]
+      }
+    },
+    {
+      "query": "notification_candidates",
+      "parameters": {
+        "now_us": 1796968800000000,
+        "tz_offset_seconds": -18000,
+        "battery_percent": 20,
+        "is_charging": 0,
+        "default_preferences_json": {
+          "$resource": "defaults/notification-preferences.json"
+        }
+      },
+      "expect": {
+        "rows": []
+      }
+    }
+  ]
+}

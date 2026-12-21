@@ -1,4 +1,4 @@
-name: MuttniksDemos
+name: art2slop
 options:
   bundleIdPrefix: com.muttniks
   deploymentTarget:
@@ -6,67 +6,173 @@ options:
     macOS: "15.0"
   xcodeVersion: "27.0"
 packages:
-  Muttniks:
-    path: ../
+  Art2SlopModules:
+    path: ../Art2SlopModules
+  Art2SlopDefinitions:
+    path: ../Art2SlopDefinitions
 
 targetTemplates:
-  iOSDemo:
-    type: application
+  art2slopTarget:
     platform: iOS
-    settings:
-      base:
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        TARGETED_DEVICE_FAMILY: "1,2"
-  macDemo:
-    type: application
-    platform: macOS
-    settings:
-      base:
-        GENERATE_INFOPLIST_FILE: YES
+    deploymentTarget: "17.0"
+    configFiles:
+      Debug: Configuration/Signing.xcconfig
+      Release: Configuration/Signing.xcconfig
 
 targets:
-  Earthquakes:
-    templates: [iOSDemo]
-    sources:
-      - path: ./Sources/Earthquakes
+  art2slopStudio:
+    type: application
+    platform: macOS
+    sources: [art2slopStudio]
     dependencies:
-      - package: Muttniks
-        product: CBLinearHierarchy
-      - package: Muttniks
-        product: SQLiteJSONBlaster
-      - package: Muttniks
-        product: SemanticCore
-      - package: Muttniks
-        product: ScopedUserDefaults
-      - package: Muttniks
-        product: MuttniksStateMachines
+      - package: Art2SlopDefinitions
+        product: XUIStudio
+      - package: Art2SlopDefinitions
+        product: Art2SlopScreens
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.muttniks.earthquakes
-        INFOPLIST_KEY_CFBundleDisplayName: Earthquakes
-  OnboardingSwiftUI:
-    templates: [iOSDemo]
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.muttniks.art2slopstudio
+        INFOPLIST_KEY_CFBundleDisplayName: art2slop Studio
+        SWIFT_VERSION: "5.0"
+        ENABLE_APP_SANDBOX: NO
+
+  art2slop:
+    type: application
+    templates: [art2slopTarget]
+    supportedDestinations: [iOS, macCatalyst]
     sources:
-      - path: ./OnboardingSwiftUI
+      - path: ./art2slop
+        excludes: [Info.plist, art2slop.entitlements]
     dependencies:
-      - package: Muttniks
-        product: OnboardingFeature
+      - package: Art2SlopModules
+        product: Art2SlopFeature
+      - target: art2slopShare
+        embed: true
+        codeSign: true
+        platformFilter: iOS
+    entitlements:
+      path: art2slop/art2slop.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.muttniks.art2slop]
+    info:
+      path: art2slop/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: $(DEVELOPMENT_LANGUAGE)
+        CFBundleDisplayName: art2slop
+        CFBundleExecutable: $(EXECUTABLE_NAME)
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleInfoDictionaryVersion: "6.0"
+        CFBundleName: $(PRODUCT_NAME)
+        CFBundlePackageType: $(PRODUCT_BUNDLE_PACKAGE_TYPE)
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "11"
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default Configuration
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        UIBackgroundModes: [audio, processing]
+        # Transcripts: on-device speech recognition, and a background
+        # processing task that transcribes while the device charges.
+        NSSpeechRecognitionUsageDescription: art2slop can transcribe your files on this device for search. If you turn on server sync, transcripts are shared with users who have matching files.
+        Art2SlopServerURL: $(ART2SLOP_SERVER_URL)
+        NSLocalNetworkUsageDescription: art2slop connects to the server on your local network when you turn on sync.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        BGTaskSchedulerPermittedIdentifiers: [com.muttniks.art2slop.transcription]
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        # Open In / Copy to art2slop: the importer copies videos
+        # and audio into Documents, as the Files sheet does.
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Videos
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.movie]
+          - CFBundleTypeName: Audio
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.audio]
+        UILaunchStoryboardName: LaunchScreen
+        UIRequiredDeviceCapabilities: [armv7]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        "UISupportedInterfaceOrientations~ipad":
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.muttniks.onboardingswiftui
-        INFOPLIST_KEY_CFBundleDisplayName: OnboardingSwiftUI
-  OnboardingStick:
-    templates: [iOSDemo, macDemo]
+        PRODUCT_BUNDLE_IDENTIFIER: com.muttniks.art2slop
+        PRODUCT_NAME: art2slop
+        PRODUCT_MODULE_NAME: art2slop
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        SWIFT_STRICT_CONCURRENCY: minimal
+        SUPPORTS_MACCATALYST: YES
+        "ENABLE_APP_SANDBOX[sdk=macosx*]": YES
+        "ENABLE_OUTGOING_NETWORK_CONNECTIONS[sdk=macosx*]": YES
+        # The Catalyst picker can request a read/write grant before it returns
+        # a selected URL. The importer only reads the source and copies it locally.
+        "ENABLE_USER_SELECTED_FILES[sdk=macosx*]": readwrite
+
+  art2slopShare:
+    type: app-extension
+    templates: [art2slopTarget]
+    supportedDestinations: [iOS]
     sources:
-      - path: ./OnboardingStick
+      - path: ./art2slopShare
+        excludes: [Info.plist, art2slopShare.entitlements]
     dependencies:
-      - package: Muttniks
-        product: StateBlaster
+      - package: Art2SlopModules
+        product: Art2SlopSharing
+    entitlements:
+      path: art2slopShare/art2slopShare.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.muttniks.art2slop]
+    info:
+      path: art2slopShare/Info.plist
+      properties:
+        CFBundleDisplayName: art2slop
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "11"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            # Offer art2slop when every attachment is a video, audio,
+            # or a file (whose type the intake then checks), up to 10 at once
+            # as before. Voice Memos and Photos share audiovisual data that
+            # need not be a file URL.
+            NSExtensionActivationRule: >-
+              SUBQUERY (extensionItems, $extensionItem,
+              SUBQUERY ($extensionItem.attachments, $attachment,
+              ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.audiovisual-content"
+              OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.file-url"
+              ).@count == $extensionItem.attachments.@count
+              AND $extensionItem.attachments.@count > 0
+              AND $extensionItem.attachments.@count <= 10
+              ).@count >= 1
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.muttniks.onboardingstick
-        INFOPLIST_KEY_CFBundleDisplayName: OnboardingStick        
+        PRODUCT_BUNDLE_IDENTIFIER: com.muttniks.art2slop.share
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        SWIFT_STRICT_CONCURRENCY: minimal
+        SUPPORTS_MACCATALYST: NO
 
 schemes:
-  Earthquakes: {build: {targets: {Earthquakes: all}}, run: {config: Debug}}
+  art2slopStudio: {build: {targets: {art2slopStudio: all}}, run: {config: Debug}}
+  art2slop: {build: {targets: {art2slop: all}}, run: {config: Debug}}

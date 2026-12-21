@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:televisionblaster:workflow:1",
+  "title": "WorkflowDefinition",
+  "description": "One state machine. A definition generates the Swift state machine types and the workflow_state/workflow_transition rows that the database uses to reject illegal or stale transitions. It never models AVPlayer's own item or time-control states; those arrive as observations that the app turns into events.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "version",
+    "description",
+    "subject",
+    "lifecycle",
+    "concurrency",
+    "initial",
+    "states",
+    "transitions"
+  ],
+  "properties": {
+    "kind": { "$ref": "#/$defs/name" },
+    "version": { "type": "integer", "minimum": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "subject": {
+      "enum": ["media", "playlist", "bedtime_schedule", "none"],
+      "description": "What workflow_instance.subject_id identifies."
+    },
+    "lifecycle": {
+      "enum": ["finite", "cyclic"],
+      "description": "finite: every state can reach a terminal state. cyclic: a long-lived service machine without terminal states."
+    },
+    "concurrency": {
+      "enum": ["single", "per_subject", "unbounded"],
+      "description": "single: at most one non-terminal instance of this kind. per_subject: at most one per subject_id. Enforced by workflow_active_scope."
+    },
+    "initial": { "$ref": "#/$defs/name" },
+    "states": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/state" } },
+    "transitions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/transition" } }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$" },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "terminal", "description", "x-ui"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "terminal": { "type": "boolean" },
+        "description": { "type": "string", "minLength": 1 },
+        "x-ui": { "$ref": "urn:televisionblaster:x-ui:1#/$defs/workflowState" }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "event", "to", "x-ui"],
+      "properties": {
+        "from": { "$ref": "#/$defs/name" },
+        "event": { "$ref": "#/$defs/name" },
+        "to": { "$ref": "#/$defs/name" },
+        "emits": {
+          "description": "GA4 events written in the same transaction as this transition, in order.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,39}$" }
+        },
+        "description": { "type": "string", "minLength": 1 },
+        "x-ui": { "$ref": "urn:televisionblaster:x-ui:1#/$defs/workflowEvent" }
+      }
+    }
+  }
+}

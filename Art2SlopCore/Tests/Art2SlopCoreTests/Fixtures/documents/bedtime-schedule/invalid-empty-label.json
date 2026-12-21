@@ -1,0 +1,23 @@
+{
+  "description": "minLength 1.",
+  "valid": false,
+  "document": {
+    "version": 1,
+    "enabled": true,
+    "label": "",
+    "time": {
+      "hour": 22,
+      "minute": 30
+    },
+    "weekdays": [
+      "sunday",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday"
+    ],
+    "action": "start_playlist",
+    "playlistId": "11111111-1111-4111-8111-000000000001",
+    "preAlertMinutes": 5
+  }
+}

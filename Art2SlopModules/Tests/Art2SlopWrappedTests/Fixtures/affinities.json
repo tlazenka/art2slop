@@ -1,0 +1,1584 @@
+{
+  "description": "suggest_affinities, run by scripts/television_wrapped.py and Art2SlopWrappedTests: what is played after what. Two episodes of a series in a row are one run; autoplay, and a 40-minute gap, do not make a transition. In April, Happy Endings is played in nine sessions and followed by Ocean Waves in two: too seldom, at two in nine, to go together. Autoplay into New Girl counts for neither affinities nor frecency. All times UTC.",
+  "events": [
+    {
+      "local": "2026-02-10 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 2,
+        "episode": 1,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-02-10 20:22:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 2,
+        "episode": 1,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-02-10 20:22:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 2,
+        "episode": 1
+      }
+    },
+    {
+      "local": "2026-02-10 20:23:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Bob's Burgers",
+        "season": 1,
+        "episode": 1,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-02-10 20:45:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Bob's Burgers",
+        "season": 1,
+        "episode": 1,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-02-10 20:45:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Bob's Burgers",
+        "season": 1,
+        "episode": 1
+      }
+    },
+    {
+      "local": "2026-02-12 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 2,
+        "episode": 2,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-02-12 20:22:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 2,
+        "episode": 2,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-02-12 20:22:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 2,
+        "episode": 2
+      }
+    },
+    {
+      "local": "2026-02-12 20:23:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 2,
+        "episode": 3,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-02-12 20:45:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 2,
+        "episode": 3,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-02-12 20:45:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 2,
+        "episode": 3
+      }
+    },
+    {
+      "local": "2026-02-12 20:46:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Bob's Burgers",
+        "season": 1,
+        "episode": 2,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-02-12 21:08:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Bob's Burgers",
+        "season": 1,
+        "episode": 2,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-02-12 21:08:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Bob's Burgers",
+        "season": 1,
+        "episode": 2
+      }
+    },
+    {
+      "local": "2026-02-14 22:00:00",
+      "utc_offset": 0,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-02-14 22:10:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "seconds": 600
+      }
+    },
+    {
+      "local": "2026-02-14 22:11:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Bob's Burgers",
+        "season": 1,
+        "episode": 3,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-02-14 22:33:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Bob's Burgers",
+        "season": 1,
+        "episode": 3,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-02-14 22:33:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Bob's Burgers",
+        "season": 1,
+        "episode": 3
+      }
+    },
+    {
+      "local": "2026-02-16 22:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Bob's Burgers",
+        "season": 1,
+        "episode": 4,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-02-16 22:22:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Bob's Burgers",
+        "season": 1,
+        "episode": 4,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-02-16 22:22:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Bob's Burgers",
+        "season": 1,
+        "episode": 4
+      }
+    },
+    {
+      "local": "2026-02-16 22:23:00",
+      "utc_offset": 0,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-02-16 22:33:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "seconds": 600
+      }
+    },
+    {
+      "local": "2026-03-01 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 1,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-01 20:22:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 1,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-03-01 20:22:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 1
+      }
+    },
+    {
+      "local": "2026-03-01 20:23:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Parks and Recreation",
+        "season": 1,
+        "episode": 1,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-01 20:45:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Parks and Recreation",
+        "season": 1,
+        "episode": 1,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-03-01 20:45:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Parks and Recreation",
+        "season": 1,
+        "episode": 1
+      }
+    },
+    {
+      "local": "2026-03-03 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 2,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-03 20:10:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 2,
+        "seconds": 600,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-03-03 20:35:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Parks and Recreation",
+        "season": 1,
+        "episode": 2,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-03 20:42:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Parks and Recreation",
+        "season": 1,
+        "episode": 2,
+        "seconds": 400,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-03-05 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 3,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-05 20:22:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 3,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-03-05 20:22:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 3
+      }
+    },
+    {
+      "local": "2026-03-05 20:22:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Parks and Recreation",
+        "season": 1,
+        "episode": 3,
+        "origin": "autoplay"
+      }
+    },
+    {
+      "local": "2026-03-05 20:44:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Parks and Recreation",
+        "season": 1,
+        "episode": 3,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-03-05 20:44:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Parks and Recreation",
+        "season": 1,
+        "episode": 3
+      }
+    },
+    {
+      "local": "2026-03-07 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 4,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-07 20:02:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 4,
+        "seconds": 120,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-03-10 22:00:00",
+      "utc_offset": 0,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-10 22:30:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "seconds": 1800
+      }
+    },
+    {
+      "local": "2026-03-10 22:31:00",
+      "utc_offset": 0,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Ocean Waves",
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-10 22:46:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Ocean Waves",
+        "seconds": 900
+      }
+    },
+    {
+      "local": "2026-03-12 22:00:00",
+      "utc_offset": 0,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-12 22:20:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "seconds": 1200
+      }
+    },
+    {
+      "local": "2026-03-12 22:21:00",
+      "utc_offset": 0,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Ocean Waves",
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-12 22:31:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Ocean Waves",
+        "seconds": 600
+      }
+    },
+    {
+      "local": "2026-03-14 22:00:00",
+      "utc_offset": 0,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-14 22:30:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "seconds": 1800
+      }
+    },
+    {
+      "local": "2026-03-14 22:31:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "New Girl",
+        "season": 1,
+        "episode": 1,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-14 22:53:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "New Girl",
+        "season": 1,
+        "episode": 1,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-03-14 22:53:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "New Girl",
+        "season": 1,
+        "episode": 1
+      }
+    },
+    {
+      "local": "2026-03-16 22:00:00",
+      "utc_offset": 0,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-16 22:10:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "seconds": 600
+      }
+    },
+    {
+      "local": "2026-03-16 22:50:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "New Girl",
+        "season": 1,
+        "episode": 2,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-16 23:12:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "New Girl",
+        "season": 1,
+        "episode": 2,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-03-16 23:12:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "New Girl",
+        "season": 1,
+        "episode": 2
+      }
+    },
+    {
+      "local": "2026-03-25 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 5,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-25 20:22:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 5,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-03-25 20:22:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "The Office",
+        "season": 1,
+        "episode": 5
+      }
+    },
+    {
+      "local": "2026-03-28 22:00:00",
+      "utc_offset": 0,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-28 22:25:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Rain Sounds",
+        "seconds": 1500
+      }
+    },
+    {
+      "local": "2026-03-29 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "30 Rock",
+        "season": 1,
+        "episode": 1,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-03-29 20:21:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "30 Rock",
+        "season": 1,
+        "episode": 1,
+        "seconds": 1260,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-03-29 20:21:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "30 Rock",
+        "season": 1,
+        "episode": 1
+      }
+    },
+    {
+      "local": "2026-04-10 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 1,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-04-10 20:22:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 1,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-04-10 20:22:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 1
+      }
+    },
+    {
+      "local": "2026-04-11 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 2,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-04-11 20:22:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 2,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-04-11 20:22:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 2
+      }
+    },
+    {
+      "local": "2026-04-12 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 3,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-04-12 20:22:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 3,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-04-12 20:22:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 3
+      }
+    },
+    {
+      "local": "2026-04-13 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 4,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-04-13 20:22:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 4,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-04-13 20:22:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 4
+      }
+    },
+    {
+      "local": "2026-04-14 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 5,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-04-14 20:22:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 5,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-04-14 20:22:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 5
+      }
+    },
+    {
+      "local": "2026-04-15 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 6,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-04-15 20:22:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 6,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-04-15 20:22:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 6
+      }
+    },
+    {
+      "local": "2026-04-16 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 7,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-04-16 20:22:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 7,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-04-16 20:22:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 7
+      }
+    },
+    {
+      "local": "2026-04-16 20:23:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "New Girl",
+        "season": 1,
+        "episode": 1,
+        "origin": "autoplay"
+      }
+    },
+    {
+      "local": "2026-04-16 20:45:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "New Girl",
+        "season": 1,
+        "episode": 1,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-04-16 20:45:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "New Girl",
+        "season": 1,
+        "episode": 1
+      }
+    },
+    {
+      "local": "2026-04-17 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 8,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-04-17 20:22:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 8,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-04-17 20:22:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 8
+      }
+    },
+    {
+      "local": "2026-04-17 20:23:00",
+      "utc_offset": 0,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Ocean Waves",
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-04-17 20:48:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Ocean Waves",
+        "seconds": 1500
+      }
+    },
+    {
+      "local": "2026-04-18 20:00:00",
+      "utc_offset": 0,
+      "name": "play_episode",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 9,
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-04-18 20:22:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 9,
+        "seconds": 1320,
+        "media_kind": "video"
+      }
+    },
+    {
+      "local": "2026-04-18 20:22:00",
+      "utc_offset": 0,
+      "name": "episode_finished",
+      "parameters": {
+        "series_name": "Happy Endings",
+        "season": 1,
+        "episode": 9
+      }
+    },
+    {
+      "local": "2026-04-18 20:23:00",
+      "utc_offset": 0,
+      "name": "play_media",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Ocean Waves",
+        "origin": "manual"
+      }
+    },
+    {
+      "local": "2026-04-18 20:48:00",
+      "utc_offset": 0,
+      "name": "playback_time",
+      "parameters": {
+        "media_kind": "audio",
+        "media_title": "Ocean Waves",
+        "seconds": 1500
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "after, at the end of March",
+      "start": {
+        "at": "2025-10-02 21:00:00",
+        "offset": 0
+      },
+      "end": {
+        "at": "2026-03-31 21:00:00",
+        "offset": 0
+      },
+      "fallback_offset": 0,
+      "today": "2026-03-31",
+      "limit": 3,
+      "expected": {
+        "suggest_affinities": [
+          {
+            "kind": "after",
+            "item_type": "file",
+            "item_name": "Ocean Waves",
+            "score": 0.2857142857142857,
+            "because_type": "file",
+            "because_name": "Rain Sounds",
+            "because_kind": "audio",
+            "support": 2,
+            "confidence": 0.2857142857142857,
+            "lift": 3.571428571428571,
+            "season": null,
+            "episode": null,
+            "finished": null,
+            "last_at": {
+              "at": "2026-03-28 22:00:00",
+              "offset": 0
+            }
+          },
+          {
+            "kind": "after",
+            "item_type": "series",
+            "item_name": "Bob's Burgers",
+            "score": 0.19999999999999998,
+            "because_type": "series",
+            "because_name": "The Office",
+            "because_kind": null,
+            "support": 2,
+            "confidence": 0.2857142857142857,
+            "lift": 1.7857142857142856,
+            "season": 1,
+            "episode": 4,
+            "finished": 1,
+            "last_at": {
+              "at": "2026-03-25 20:00:00",
+              "offset": 0
+            }
+          },
+          {
+            "kind": "after",
+            "item_type": "series",
+            "item_name": "Parks and Recreation",
+            "score": 0.19999999999999998,
+            "because_type": "series",
+            "because_name": "The Office",
+            "because_kind": null,
+            "support": 2,
+            "confidence": 0.2857142857142857,
+            "lift": 3.571428571428571,
+            "season": 1,
+            "episode": 3,
+            "finished": 1,
+            "last_at": {
+              "at": "2026-03-25 20:00:00",
+              "offset": 0
+            }
+          },
+          {
+            "kind": "thin",
+            "item_type": "series",
+            "item_name": "30 Rock",
+            "score": 0,
+            "because_type": null,
+            "because_name": null,
+            "because_kind": null,
+            "support": 0,
+            "confidence": 0,
+            "lift": 0,
+            "season": null,
+            "episode": null,
+            "finished": null,
+            "last_at": {
+              "at": "2026-03-29 20:00:00",
+              "offset": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "all of them: New Girl followed Rain Sounds only once, the second time 40 minutes apart",
+      "start": {
+        "at": "2025-10-02 21:00:00",
+        "offset": 0
+      },
+      "end": {
+        "at": "2026-03-31 21:00:00",
+        "offset": 0
+      },
+      "fallback_offset": 0,
+      "today": "2026-03-31",
+      "limit": 5,
+      "expected": {
+        "suggest_affinities": [
+          {
+            "kind": "after",
+            "item_type": "file",
+            "item_name": "Ocean Waves",
+            "score": 0.2857142857142857,
+            "because_type": "file",
+            "because_name": "Rain Sounds",
+            "because_kind": "audio",
+            "support": 2,
+            "confidence": 0.2857142857142857,
+            "lift": 3.571428571428571,
+            "season": null,
+            "episode": null,
+            "finished": null,
+            "last_at": {
+              "at": "2026-03-28 22:00:00",
+              "offset": 0
+            }
+          },
+          {
+            "kind": "after",
+            "item_type": "series",
+            "item_name": "Bob's Burgers",
+            "score": 0.19999999999999998,
+            "because_type": "series",
+            "because_name": "The Office",
+            "because_kind": null,
+            "support": 2,
+            "confidence": 0.2857142857142857,
+            "lift": 1.7857142857142856,
+            "season": 1,
+            "episode": 4,
+            "finished": 1,
+            "last_at": {
+              "at": "2026-03-25 20:00:00",
+              "offset": 0
+            }
+          },
+          {
+            "kind": "after",
+            "item_type": "series",
+            "item_name": "Parks and Recreation",
+            "score": 0.19999999999999998,
+            "because_type": "series",
+            "because_name": "The Office",
+            "because_kind": null,
+            "support": 2,
+            "confidence": 0.2857142857142857,
+            "lift": 3.571428571428571,
+            "season": 1,
+            "episode": 3,
+            "finished": 1,
+            "last_at": {
+              "at": "2026-03-25 20:00:00",
+              "offset": 0
+            }
+          },
+          {
+            "kind": "thin",
+            "item_type": "series",
+            "item_name": "30 Rock",
+            "score": 0,
+            "because_type": null,
+            "because_name": null,
+            "because_kind": null,
+            "support": 0,
+            "confidence": 0,
+            "lift": 0,
+            "season": null,
+            "episode": null,
+            "finished": null,
+            "last_at": {
+              "at": "2026-03-29 20:00:00",
+              "offset": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "the best one",
+      "start": {
+        "at": "2025-10-02 21:00:00",
+        "offset": 0
+      },
+      "end": {
+        "at": "2026-03-31 21:00:00",
+        "offset": 0
+      },
+      "fallback_offset": 0,
+      "today": "2026-03-31",
+      "limit": 1,
+      "expected": {
+        "suggest_affinities": [
+          {
+            "kind": "after",
+            "item_type": "file",
+            "item_name": "Ocean Waves",
+            "score": 0.2857142857142857,
+            "because_type": "file",
+            "because_name": "Rain Sounds",
+            "because_kind": "audio",
+            "support": 2,
+            "confidence": 0.2857142857142857,
+            "lift": 3.571428571428571,
+            "season": null,
+            "episode": null,
+            "finished": null,
+            "last_at": {
+              "at": "2026-03-28 22:00:00",
+              "offset": 0
+            }
+          },
+          {
+            "kind": "thin",
+            "item_type": "series",
+            "item_name": "30 Rock",
+            "score": 0,
+            "because_type": null,
+            "because_name": null,
+            "because_kind": null,
+            "support": 0,
+            "confidence": 0,
+            "lift": 0,
+            "season": null,
+            "episode": null,
+            "finished": null,
+            "last_at": {
+              "at": "2026-03-29 20:00:00",
+              "offset": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "on 12 March, when what follows was played lately too",
+      "start": {
+        "at": "2025-09-13 23:00:00",
+        "offset": 0
+      },
+      "end": {
+        "at": "2026-03-12 23:00:00",
+        "offset": 0
+      },
+      "fallback_offset": 0,
+      "today": "2026-03-12",
+      "limit": 3,
+      "expected": {
+        "suggest_affinities": [
+          {
+            "kind": "after",
+            "item_type": "file",
+            "item_name": "Ocean Waves",
+            "score": 0.5,
+            "because_type": "file",
+            "because_name": "Rain Sounds",
+            "because_kind": "audio",
+            "support": 2,
+            "confidence": 0.5,
+            "lift": 4.5,
+            "season": null,
+            "episode": null,
+            "finished": null,
+            "last_at": {
+              "at": "2026-03-12 22:00:00",
+              "offset": 0
+            }
+          },
+          {
+            "kind": "after",
+            "item_type": "series",
+            "item_name": "Bob's Burgers",
+            "score": 0.2333333333333333,
+            "because_type": "series",
+            "because_name": "The Office",
+            "because_kind": null,
+            "support": 2,
+            "confidence": 0.3333333333333333,
+            "lift": 1.5,
+            "season": 1,
+            "episode": 4,
+            "finished": 1,
+            "last_at": {
+              "at": "2026-03-07 20:00:00",
+              "offset": 0
+            }
+          },
+          {
+            "kind": "after",
+            "item_type": "series",
+            "item_name": "Parks and Recreation",
+            "score": 0.2333333333333333,
+            "because_type": "series",
+            "because_name": "The Office",
+            "because_kind": null,
+            "support": 2,
+            "confidence": 0.3333333333333333,
+            "lift": 3.0,
+            "season": 1,
+            "episode": 3,
+            "finished": 1,
+            "last_at": {
+              "at": "2026-03-07 20:00:00",
+              "offset": 0
+            }
+          },
+          {
+            "kind": "thin",
+            "item_type": "file",
+            "item_name": "Ocean Waves",
+            "score": 0,
+            "because_type": null,
+            "because_name": null,
+            "because_kind": null,
+            "support": 0,
+            "confidence": 0,
+            "lift": 0,
+            "season": null,
+            "episode": null,
+            "finished": null,
+            "last_at": {
+              "at": "2026-03-12 22:21:00",
+              "offset": 0
+            }
+          },
+          {
+            "kind": "thin",
+            "item_type": "series",
+            "item_name": "Parks and Recreation",
+            "score": 0,
+            "because_type": null,
+            "because_name": null,
+            "because_kind": null,
+            "support": 0,
+            "confidence": 0,
+            "lift": 0,
+            "season": null,
+            "episode": null,
+            "finished": null,
+            "last_at": {
+              "at": "2026-03-03 20:35:00",
+              "offset": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "in April: Happy Endings in nine sessions, followed by Ocean Waves in two, too seldom to go together",
+      "start": {
+        "at": "2026-04-01 00:00:00",
+        "offset": 0
+      },
+      "end": {
+        "at": "2026-04-20 21:00:00",
+        "offset": 0
+      },
+      "fallback_offset": 0,
+      "today": "2026-04-20",
+      "limit": 3,
+      "expected": {
+        "suggest_affinities": [
+          {
+            "kind": "thin",
+            "item_type": "file",
+            "item_name": "Ocean Waves",
+            "score": 0,
+            "because_type": null,
+            "because_name": null,
+            "because_kind": null,
+            "support": 0,
+            "confidence": 0,
+            "lift": 0,
+            "season": null,
+            "episode": null,
+            "finished": null,
+            "last_at": {
+              "at": "2026-04-18 20:23:00",
+              "offset": 0
+            }
+          },
+          {
+            "kind": "thin",
+            "item_type": "series",
+            "item_name": "Happy Endings",
+            "score": 0,
+            "because_type": null,
+            "because_name": null,
+            "because_kind": null,
+            "support": 0,
+            "confidence": 0,
+            "lift": 0,
+            "season": null,
+            "episode": null,
+            "finished": null,
+            "last_at": {
+              "at": "2026-04-18 20:00:00",
+              "offset": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "frecency in April: autoplay into New Girl counts for nothing",
+      "start": {
+        "at": "2026-04-01 00:00:00",
+        "offset": 0
+      },
+      "end": {
+        "at": "2026-04-20 21:00:00",
+        "offset": 0
+      },
+      "fallback_offset": 0,
+      "today": "2026-04-20",
+      "limit": 5,
+      "expected": {
+        "suggest_frecency": [
+          {
+            "item_type": "series",
+            "item_name": "Happy Endings",
+            "media_kind": null,
+            "score": 690,
+            "nearby": 1,
+            "starts": 9,
+            "days": 9,
+            "last_at": {
+              "at": "2026-04-18 20:00:00",
+              "offset": 0
+            },
+            "season": 1,
+            "episode": 9,
+            "finished": 1
+          },
+          {
+            "item_type": "file",
+            "item_name": "Ocean Waves",
+            "media_kind": "audio",
+            "score": 200,
+            "nearby": 1,
+            "starts": 2,
+            "days": 2,
+            "last_at": {
+              "at": "2026-04-18 20:23:00",
+              "offset": 0
+            },
+            "season": null,
+            "episode": null,
+            "finished": null
+          }
+        ]
+      }
+    }
+  ]
+}

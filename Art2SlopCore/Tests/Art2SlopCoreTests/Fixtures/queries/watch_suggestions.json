@@ -1,0 +1,446 @@
+{
+  "description": "What to play at 22:00 on Dec 10 (UTC-5): the next episode after the last completed one (25 + 10 new), a video with a saved position (30 + 4 for a 22:xx start), a video that preceded fast sleep on two nights (20 + 2 starts near 22:00), a never-played video (10), and a completed episode started at 21:30 (4). At 10:00 the next morning no habit applies and the episode completed 12.5 hours earlier is held back (-15). Unsupported and missing files are not offered.",
+  "device": {
+    "tz": -18000
+  },
+  "bootstrapAt": 1796140800000000,
+  "operations": [
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000021",
+        "relative_path": "Show - S01E01.mp4",
+        "title": "Show S1:E1",
+        "series_name": "Show",
+        "season_number": 1,
+        "episode_number": 1,
+        "episode_key": "show|1|1",
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796144400000000,
+        "now_us": 1796144400000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000021",
+        "probe_status": "playable",
+        "duration_ms": 1200000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000022",
+        "relative_path": "Show - S01E02.mp4",
+        "title": "Show S1:E2",
+        "series_name": "Show",
+        "season_number": 1,
+        "episode_number": 2,
+        "episode_key": "show|1|2",
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796144400000000,
+        "now_us": 1796144400000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000022",
+        "probe_status": "playable",
+        "duration_ms": 1200000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000023",
+        "relative_path": "Rain.mp4",
+        "title": "Rain",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796144400000000,
+        "now_us": 1796144400000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000023",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000024",
+        "relative_path": "Waves.mp4",
+        "title": "Waves",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796144400000000,
+        "now_us": 1796144400000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000024",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000025",
+        "relative_path": "Night Birds.mp4",
+        "title": "Night Birds",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796144400000000,
+        "now_us": 1796144400000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000025",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000026",
+        "relative_path": "Broken.mov",
+        "title": "Broken",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796144400000000,
+        "now_us": 1796144400000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000026",
+        "probe_status": "unsupported",
+        "duration_ms": null,
+        "has_video": null,
+        "has_audio": null
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_upsert",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000027",
+        "relative_path": "Gone.mp4",
+        "title": "Gone",
+        "series_name": null,
+        "season_number": null,
+        "episode_number": null,
+        "episode_key": null,
+        "file_size_bytes": 1000,
+        "content_modified_us": 1796144400000000,
+        "now_us": 1796144400000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_record_probe",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000027",
+        "probe_status": "playable",
+        "duration_ms": 1800000,
+        "has_video": 1,
+        "has_audio": 1
+      }
+    },
+    {
+      "op": "statement",
+      "name": "media_mark_missing",
+      "parameters": {
+        "present_paths_json": {
+          "$json": [
+            "Show - S01E01.mp4",
+            "Show - S01E02.mp4",
+            "Rain.mp4",
+            "Waves.mp4",
+            "Night Birds.mp4",
+            "Broken.mov"
+          ]
+        }
+      },
+      "expect": 1
+    },
+    {
+      "op": "record",
+      "event": "sleep_session_start",
+      "at": 1796439600000000,
+      "params": {
+        "sleep_session_id": "22222222-2222-4222-8222-000000000011",
+        "playlist_id": "11111111-1111-4111-8111-000000000001",
+        "order_mode": "in_order",
+        "start_trigger": "manual"
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_start",
+      "at": 1796439600000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000024",
+        "video_title": "Waves",
+        "video_duration": 1800,
+        "video_current_time": 0,
+        "video_provider": "local",
+        "sleep_session_id": "22222222-2222-4222-8222-000000000011"
+      }
+    },
+    {
+      "op": "statement",
+      "name": "sleep_sample_upsert",
+      "parameters": {
+        "sample_id": "99999999-9999-4999-8999-000000000031",
+        "start_us": 1796440320000000,
+        "end_us": 1796457600000000,
+        "stage": "asleep_core",
+        "source_name": "Apple Watch",
+        "now_us": 1796457600000000
+      }
+    },
+    {
+      "op": "record",
+      "event": "sleep_session_start",
+      "at": 1796526900000000,
+      "params": {
+        "sleep_session_id": "22222222-2222-4222-8222-000000000012",
+        "playlist_id": "11111111-1111-4111-8111-000000000001",
+        "order_mode": "in_order",
+        "start_trigger": "manual"
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_start",
+      "at": 1796526900000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000024",
+        "video_title": "Waves",
+        "video_duration": 1800,
+        "video_current_time": 0,
+        "video_provider": "local",
+        "sleep_session_id": "22222222-2222-4222-8222-000000000012"
+      }
+    },
+    {
+      "op": "statement",
+      "name": "sleep_sample_upsert",
+      "parameters": {
+        "sample_id": "99999999-9999-4999-8999-000000000032",
+        "start_us": 1796527800000000,
+        "end_us": 1796544000000000,
+        "stage": "asleep_core",
+        "source_name": "Apple Watch",
+        "now_us": 1796544000000000
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_start",
+      "at": 1796697000000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000021",
+        "video_title": "Show S1:E1",
+        "video_duration": 1800,
+        "video_current_time": 0,
+        "video_provider": "local"
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_complete",
+      "at": 1796698200000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000021",
+        "video_title": "Show S1:E1",
+        "video_duration": 1200,
+        "video_current_time": 1200,
+        "listening_time_msec": 1200000
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_start",
+      "at": 1796699400000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000023",
+        "video_title": "Rain",
+        "video_duration": 1800,
+        "video_current_time": 0,
+        "video_provider": "local"
+      }
+    },
+    {
+      "op": "record",
+      "event": "video_stop",
+      "at": 1796700000000000,
+      "params": {
+        "media_id": "55555555-5555-4555-8555-000000000023",
+        "video_title": "Rain",
+        "video_duration": 1800,
+        "video_current_time": 600,
+        "listening_time_msec": 600000,
+        "stop_reason": "pause"
+      }
+    },
+    {
+      "op": "statement",
+      "name": "progress_save",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000023",
+        "position_ms": 600000,
+        "now_us": 1796700000000000
+      }
+    },
+    {
+      "op": "statement",
+      "name": "progress_save",
+      "parameters": {
+        "media_id": "55555555-5555-4555-8555-000000000021",
+        "position_ms": 0,
+        "now_us": 1796698200000000
+      }
+    }
+  ],
+  "checks": [
+    {
+      "query": "watch_suggestions",
+      "parameters": {
+        "now_us": 1796958000000000,
+        "tz_offset_seconds": -18000,
+        "limit": 10
+      },
+      "expect": {
+        "columns": [
+          "media_id",
+          "title",
+          "score",
+          "reason"
+        ],
+        "rows": [
+          [
+            "55555555-5555-4555-8555-000000000022",
+            "Show S1:E2",
+            35,
+            "next_episode"
+          ],
+          [
+            "55555555-5555-4555-8555-000000000023",
+            "Rain",
+            34,
+            "resume"
+          ],
+          [
+            "55555555-5555-4555-8555-000000000024",
+            "Waves",
+            28,
+            "helps_you_sleep"
+          ],
+          [
+            "55555555-5555-4555-8555-000000000025",
+            "Night Birds",
+            10,
+            "new"
+          ],
+          [
+            "55555555-5555-4555-8555-000000000021",
+            "Show S1:E1",
+            4,
+            "usual_at_this_time"
+          ]
+        ]
+      }
+    },
+    {
+      "query": "watch_suggestions",
+      "parameters": {
+        "now_us": 1796742000000000,
+        "tz_offset_seconds": -18000,
+        "limit": 10
+      },
+      "expect": {
+        "rows": [
+          [
+            "55555555-5555-4555-8555-000000000022",
+            "Show S1:E2",
+            35,
+            "next_episode"
+          ],
+          [
+            "55555555-5555-4555-8555-000000000023",
+            "Rain",
+            30,
+            "resume"
+          ],
+          [
+            "55555555-5555-4555-8555-000000000024",
+            "Waves",
+            20,
+            "helps_you_sleep"
+          ],
+          [
+            "55555555-5555-4555-8555-000000000025",
+            "Night Birds",
+            10,
+            "new"
+          ],
+          [
+            "55555555-5555-4555-8555-000000000021",
+            "Show S1:E1",
+            -15,
+            "library"
+          ]
+        ]
+      }
+    }
+  ]
+}

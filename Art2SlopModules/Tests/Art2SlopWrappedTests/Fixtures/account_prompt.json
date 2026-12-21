@@ -1,0 +1,75 @@
+{
+  "events": [
+    {"local":"2026-01-01 09:00:00", "utc_offset":0, "name":"app_launch", "parameters":{}},
+    {"local":"2026-01-01 09:01:00", "utc_offset":0, "name":"follow_show", "parameters":{"series_name":"Harbor"}},
+    {"local":"2026-01-01 09:02:00", "utc_offset":0, "name":"unfollow_show", "parameters":{"series_name":"Harbor"}},
+    {"local":"2026-01-01 09:03:00", "utc_offset":0, "name":"follow_show", "parameters":{"series_name":"Orchard"}},
+    {"local":"2026-01-02 09:00:00", "utc_offset":0, "name":"app_launch", "parameters":{}},
+    {"local":"2026-01-02 09:01:00", "utc_offset":0, "name":"app_launch", "parameters":{}},
+    {"local":"2026-01-02 09:02:00", "utc_offset":0, "name":"play_pause", "parameters":{}},
+    {"local":"2026-01-02 09:03:00", "utc_offset":0, "name":"play_pause", "parameters":{}},
+    {"local":"2026-01-02 09:04:00", "utc_offset":0, "name":"play_pause", "parameters":{}},
+    {"local":"2026-01-02 09:05:00", "utc_offset":0, "name":"feature_prompt_shown", "parameters":{"prompt_id":"account_username"}},
+    {"local":"2026-01-02 09:06:00", "utc_offset":0, "name":"feature_prompt_shown", "parameters":{"prompt_id":"bluetooth_button"}},
+    {"local":"2026-01-02 09:07:00", "utc_offset":0, "name":"follow_show", "parameters":{"series_name":"Main Street"}}
+  ],
+  "cases": [
+    {
+      "name":"Two follow actions on one launch are too early",
+      "start":null, "end":{"at":"2026-01-02 09:00:00","offset":0},
+      "fallback_offset":0, "today":"2026-01-02", "limit":1,
+      "expected":{"feature_prompt":[]}
+    },
+    {
+      "name":"An unfollow is not a second follow",
+      "start":{"at":"2026-01-01 09:02:00","offset":0}, "end":{"at":"2026-01-02 09:02:00","offset":0},
+      "fallback_offset":0, "today":"2026-01-02", "limit":1,
+      "expected":{"feature_prompt":[]}
+    },
+    {
+      "name":"The second launch completes the account rule",
+      "start":null, "end":{"at":"2026-01-02 09:01:00","offset":0},
+      "fallback_offset":0, "today":"2026-01-02", "limit":1,
+      "expected":{"feature_prompt":[{
+        "id":"account_username",
+        "title":"Choose a username",
+        "message":"Give your account a name you’ll recognize in Settings.",
+        "note":"Server sync is optional. You can keep using the app offline.",
+        "reason":"This tip appears after 2 app launches and 2 show follows.",
+        "activity":"On this device · 2 launches · 2 show follows"
+      }]}
+    },
+    {
+      "name":"When both qualify the account tip comes first",
+      "start":null, "end":{"at":"2026-01-02 09:05:00","offset":0},
+      "fallback_offset":0, "today":"2026-01-02", "limit":1,
+      "expected":{"feature_prompt":[{
+        "id":"account_username",
+        "title":"Choose a username",
+        "message":"Give your account a name you’ll recognize in Settings.",
+        "note":"Server sync is optional. You can keep using the app offline.",
+        "reason":"This tip appears after 2 app launches and 2 show follows.",
+        "activity":"On this device · 3 launches · 2 show follows"
+      }]}
+    },
+    {
+      "name":"An account impression leaves Bluetooth available",
+      "start":null, "end":{"at":"2026-01-02 09:06:00","offset":0},
+      "fallback_offset":0, "today":"2026-01-02", "limit":1,
+      "expected":{"feature_prompt":[{
+        "id":"bluetooth_button",
+        "title":"Connect a Bluetooth button",
+        "message":"Use a physical button to play or pause without reaching for the screen.",
+        "note":"This demo uses a simulated Flic button. No Bluetooth hardware is needed.",
+        "reason":"This tip appears after 2 app launches and 3 taps on Play/Pause.",
+        "activity":"On this device · 3 launches · 3 taps"
+      }]}
+    },
+    {
+      "name":"Neither tip repeats",
+      "start":null, "end":null,
+      "fallback_offset":0, "today":"2026-01-02", "limit":1,
+      "expected":{"feature_prompt":[]}
+    }
+  ]
+}
