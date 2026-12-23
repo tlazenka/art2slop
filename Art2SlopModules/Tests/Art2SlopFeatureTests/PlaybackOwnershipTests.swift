@@ -80,7 +80,7 @@ final class PlaybackOwnershipTests: XCTestCase {
         await waitUntil { fixture.store.loadRequests.count == 1 }
         transport.emitDuration(120)
         await waitUntil { model.duration == 120 }
-        transport.emitTime(30, every: 0.5)
+        transport.emitTime(30, every: PlaybackModel.displayInterval)
         XCTAssertEqual(model.duration, 120)
         XCTAssertEqual(model.positionFraction, 0, "Position updates wait for saved-position restoration")
         XCTAssertGreaterThan(transport.activeItemObservationCount, 0)
@@ -99,7 +99,7 @@ final class PlaybackOwnershipTests: XCTestCase {
 
         await completeSavedPosition(fixture.store, at: 0, with: .success(45))
         transport.emitDuration(120, includingCancelled: true)
-        transport.emitTime(120, every: 0.5, includingCancelled: true)
+        transport.emitTime(120, every: PlaybackModel.displayInterval, includingCancelled: true)
         transport.emitTime(120, every: 5, includingCancelled: true)
         XCTAssertTrue(transport.seeks.isEmpty)
         XCTAssertTrue(transport.playVolumes.isEmpty)
@@ -185,7 +185,7 @@ final class PlaybackOwnershipTests: XCTestCase {
         manager.startPlayback(firstEpisode)
         await completeSavedPosition(store, at: 0, with: .success(nil))
         await waitUntil { manager.playback.mediaState == .ready }
-        manager.playHistory = [firstEpisode]
+        manager.playHistory = [.episode(firstEpisode)]
         manager.stopPlayback()
         let replacementsAfterStop = transport.replacedItems.count
         let playsAfterStop = transport.playVolumes.count
@@ -198,7 +198,7 @@ final class PlaybackOwnershipTests: XCTestCase {
         manager.startPlayback(secondEpisode)
         await completeSavedPosition(store, at: 1, with: .success(nil))
         await waitUntil { manager.playback.mediaState == .ready }
-        manager.playHistory = [firstEpisode]
+        manager.playHistory = [.episode(firstEpisode)]
         let lookupsBeforeReplay = store.loadRequests.count
         let playsBeforeReplay = transport.playVolumes.count
         manager.onReplayRequest()

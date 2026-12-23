@@ -25,7 +25,7 @@ struct HomeView: View {
     var body: some View {
         switch appManager.appState {
         case let .televisionEpisodeSelection((series, episodes)):
-            TelevisionSearchView(appManager: appManager, series: series, episodes: episodes)
+            TelevisionSearchView(appManager: appManager, imports: appManager.imports, series: series, episodes: episodes)
         case .loading:
             ActivityIndicatorView(text: "Loading library…")
         }
@@ -33,17 +33,34 @@ struct HomeView: View {
 }
 
 extension HomeView {
+    /// Reserve the same icon space while the local frame loads, scaled with the row text.
+    private struct LibraryIcon: View {
+        let artwork: URL?
+        let fallback: String
+        @ScaledMetric(relativeTo: .body) var size: CGFloat = 32
+
+        var body: some View {
+            Group {
+                if let artwork {
+                    TelevisionArtworkView(url: artwork)
+                } else {
+                    Image(systemName: fallback).foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+        }
+    }
+
     struct TelevisionSeriesView: View {
         let televisionSeriesViewable: TelevisionSeriesViewable
 
         var body: some View {
-            VStack {
-                if let artwork = televisionSeriesViewable.televisionSeries?.artworkUrl {
-                    TelevisionArtworkView(url: artwork).frame(height: 100)
-                }
-                Text(televisionSeriesViewable.seriesName).font(.title)
+            Label {
+                Text(televisionSeriesViewable.seriesName)
+            } icon: {
+                LibraryIcon(artwork: televisionSeriesViewable.televisionSeries?.artworkUrl, fallback: "tv")
             }
-            .padding(.vertical, 20)
         }
     }
 
@@ -63,7 +80,6 @@ extension HomeView {
         var body: some View {
             List {
                 FollowShowButton(appManager: appManager, seriesName: televisionSeriesViewable.seriesName)
-                    .buttonStyle(.borderedProminent)
                 ForEach(seasons) { televisionSeason in
                     NavigationLink {
                         TelevisionEpisodesView(appManager: appManager, televisionSeasonViewable: televisionSeason)
@@ -82,13 +98,11 @@ extension HomeView {
         let televisionSeasonViewable: TelevisionSeasonViewable
 
         var body: some View {
-            HStack {
-                if let artwork = televisionSeasonViewable.episodes.first?.probe.artworkUrl {
-                    TelevisionArtworkView(url: artwork).frame(height: 100)
-                }
+            Label {
                 Text("Season \(televisionSeasonViewable.seasonNumber)")
+            } icon: {
+                LibraryIcon(artwork: televisionSeasonViewable.episodes.first?.probe.artworkUrl, fallback: "rectangle.stack")
             }
-            .padding(.vertical, 20)
         }
     }
 
@@ -119,32 +133,27 @@ extension HomeView {
         let televisionEpisode: TelevisionEpisode
 
         var body: some View {
-            VStack(alignment: .leading) {
-                HStack {
-                    if let artwork = televisionEpisode.probe.artworkUrl {
-                        TelevisionArtworkView(url: artwork).frame(width: 100)
-                    }
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
                     Text("\(televisionEpisode.titleShort)  \(televisionEpisode.title ?? "")")
                         .bold()
                         .lineLimit(2)
-                        .multilineTextAlignment(.leading)
+                    if let summary = televisionEpisode.summaryWithoutMarkup, !summary.isEmpty {
+                        Text(summary).font(.subheadline).foregroundStyle(.secondary).lineLimit(4)
+                    }
+                    if televisionEpisode.probe.status == .unsupported {
+                        Text("This file can't be played.").font(.caption).foregroundStyle(.secondary)
+                    }
                 }
-                Text(televisionEpisode.summaryWithoutMarkup ?? "")
-                    .lineLimit(4)
-                    .multilineTextAlignment(.leading)
-                if televisionEpisode.probe.status == .unsupported {
-                    Text("This file can't be played.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
+                .multilineTextAlignment(.leading)
+            } icon: {
+                LibraryIcon(artwork: televisionEpisode.probe.artworkUrl, fallback: "play.rectangle")
             }
-            .padding(.vertical, 10)
         }
     }
 
     struct VideoPlayerView: View {
         @ObservedObject var appManager: AppManager
-        @ObservedObject var flicManager: FlicManager
         @State private var editingFrame: TranscriptFrame?
 
         var body: some View {
@@ -155,45 +164,27 @@ extension HomeView {
                 content
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
-                        if let frame = appManager.transcriptFrame {
+                        if let media = appManager.videoState.playingMedia, media.supportsCaptions {
                             ToolbarItem(placement: .topBarLeading) {
-                                CaptionFrameButton(frame: frame, playback: appManager.playback) {
+                                CaptionFrameButton(media: media, playback: appManager.playback) { frame in
                                     appManager.onUserInteraction(context: .playingVideo)
                                     editingFrame = frame
                                 }
+                                .id(media.id)
                             }
                         }
                         ToolbarItem(placement: .confirmationAction) {
                             Button("Done", action: appManager.stopPlayback)
                         }
                     }
-                    .safeAreaInset(edge: .bottom) {
-                        if flicManager.isSimulated {
-                            VStack(spacing: 6) {
-                                Button("Mock Flic: simulate single click", action: flicManager.simulateClick)
-                                    .buttonStyle(.bordered)
-                                    .disabled(!flicManager.flicButtonState.isReady || appManager.playHistory.isEmpty)
-                                if !flicManager.flicButtonState.isReady {
-                                    Text("Connect the mock button in Settings before playback.")
-                                } else if appManager.playHistory.isEmpty {
-                                    Text("Replay becomes available after something finishes playing.")
-                                } else {
-                                    Text("The mock button sends the existing single-click replay request.")
-                                }
-                            }
-                            .font(.footnote)
-                            .padding(12)
-                            .frame(maxWidth: .infinity)
-                            .background(.ultraThinMaterial)
-                        }
-                    }
             }
             .sheet(item: $editingFrame) { frame in
-                TranscriptCaptionEditor(frame: frame)
+                TranscriptCaptionEditor(frame: frame).id(frame.id)
             }
-            .onChange(of: appManager.transcriptFrame?.id) { _, _ in editingFrame = nil }
+            .onChange(of: appManager.playbackRequest) { _, _ in editingFrame = nil }
+            .onChange(of: appManager.videoState.playingMedia?.id) { _, _ in editingFrame = nil }
             .modifier(FeaturePromptPresenter(
-                appManager: appManager, simulation: flicManager.simulation, inPlayer: true,
+                appManager: appManager, inPlayer: true,
                 isBlocked: editingFrame != nil, onSaveUsername: appManager.cloud.saveUsername
             ))
         }
@@ -210,11 +201,20 @@ extension HomeView {
             case .loading:
                 ActivityIndicatorView(text: "Loading…")
             case let .error(error):
-                Text(error.localizedDescription).padding()
+                ContentUnavailableView {
+                    Label("Couldn’t load the next item", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(error.localizedDescription)
+                } actions: {
+                    if !appManager.playHistory.isEmpty {
+                        Button("Replay", action: appManager.onReplayRequest)
+                    }
+                }
             case .finished:
-                Button(action: appManager.onReplayRequest) {
-                    Label("Replay", systemImage: "moon.zzz")
-                        .font(.title)
+                ContentUnavailableView {
+                    Label("Playback finished", systemImage: "checkmark.circle")
+                } actions: {
+                    Button("Replay", systemImage: "arrow.counterclockwise", action: appManager.onReplayRequest)
                 }
             }
         }

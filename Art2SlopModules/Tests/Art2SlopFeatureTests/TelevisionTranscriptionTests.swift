@@ -32,6 +32,84 @@ final class TelevisionTranscriptionTests: XCTestCase {
         return try XCTUnwrap(id)
     }
 
+    func testCaptionActivityTracksOnlyTheSelectedFileAndEndsOnSignOut() async throws {
+        let content = try await makeContent(["A.mp4", "B.mp4"])
+        let transcriber = ScriptedTranscriber(["A.mp4": .cancelled])
+        let queue = TelevisionTranscriptionQueue(content: content, transcriber: transcriber)
+        let a = await queue.transcriptionActivity(for: "A.mp4")
+        let b = await queue.transcriptionActivity(for: "B.mp4")
+        let other = await queue.transcriptionActivity(for: "Other.mp4")
+        await queue.drain()
+        transcriber.answer("A.mp4", .success(.lines("Finished.")))
+        transcriber.answer("B.mp4", .failure(.noAudio))
+        await queue.drain()
+        await queue.stopForSignOut()
+
+        let first = await a.reduce(into: [Bool]()) { $0.append($1) }
+        let second = await b.reduce(into: [Bool]()) { $0.append($1) }
+        let untouched = await other.reduce(into: [Bool]()) { $0.append($1) }
+        XCTAssertEqual(first, [false, true, false, true, false], "Cancellation and success both stop the spinner")
+        XCTAssertEqual(second, [false, true, false], "Skipped files stop spinning")
+        XCTAssertEqual(untouched, [false])
+    }
+
+    func testLibraryActivityFollowsTheActiveFileWhenJoiningABackgroundDrain() async throws {
+        struct PausedTranscriber: TelevisionTranscribing {
+            let releases: AsyncStream<Void>
+
+            func transcribe(_ url: URL) async throws -> TelevisionTranscript {
+                for await _ in releases { break }
+                return url.lastPathComponent == "B.m4a" ? .lines() : .lines("Done.")
+            }
+        }
+
+        let content = try await makeContent(["A.mp4", "B.m4a"])
+        let (releases, next) = AsyncStream<Void>.makeStream()
+        defer { next.finish() }
+        let queue = TelevisionTranscriptionQueue(content: content, transcriber: PausedTranscriber(releases: releases))
+        var library = await queue.activeTranscription().makeAsyncIterator()
+        let initial = await library.next()
+        XCTAssertEqual(initial, .some(nil), "Queued files do not count as active work")
+
+        let drain = Task { await queue.drain() }
+        let first = await library.next()
+        XCTAssertEqual(first, .some("A.mp4"))
+        var joined = await queue.activeTranscription().makeAsyncIterator()
+        let snapshot = await joined.next()
+        XCTAssertEqual(snapshot, first, "Reopening the library picks up the current file")
+        next.yield(())
+        var second = await library.next()
+        if second == .some(nil) { second = await library.next() }
+        XCTAssertEqual(second, .some("B.m4a"))
+        next.yield(())
+        let outcomes = await drain.value
+        XCTAssertEqual(outcomes, [.transcribed(words: 1), .skipped])
+        let finished = await library.next()
+        XCTAssertEqual(finished, .some(nil))
+        await queue.stopForSignOut()
+        let end = await library.next()
+        XCTAssertEqual(end, .none)
+    }
+
+    func testLibraryActivityStaysIdleAfterDeniedPermissionAndDeferredRecognition() async throws {
+        let content = try await makeContent(["A.mp4"])
+        let transcriber = ScriptedTranscriber(["A.mp4": .failure(.notReady("Unavailable"))])
+        let queue = TelevisionTranscriptionQueue(content: content, transcriber: transcriber)
+        var library = await queue.activeTranscription().makeAsyncIterator()
+        await queue.drain(authorize: { false })
+        XCTAssertTrue(transcriber.requests.isEmpty)
+        let denied = await library.next()
+        XCTAssertEqual(denied, .some(nil))
+        let outcomes = await queue.drain()
+        XCTAssertEqual(outcomes, [.deferred])
+        let deferred = await library.next()
+        XCTAssertEqual(deferred, .some(nil))
+        await queue.stopForSignOut()
+        var retired = await queue.activeTranscription().makeAsyncIterator()
+        let end = await retired.next()
+        XCTAssertEqual(end, .none)
+    }
+
     func testADrainTranscribesEachFileAndLeavesItSummarizing() async throws {
         let content = try await makeContent(["Rain.m4a", "Waves.mp4"])
         let transcriber = ScriptedTranscriber([

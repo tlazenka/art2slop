@@ -19,6 +19,15 @@ private extension CloudEvent {
     }
 }
 
+/// Each server reply gets its own identity, even if a retry returns the same values.
+struct CloudProfileReview: Identifiable, Sendable {
+    enum Decision { case replaceLocal, keepBoth, workOffline }
+
+    let id = UUID()
+    let local: CloudProfile
+    let proposed: CloudProfile
+}
+
 /// The profile and upload checkpoint survive offline launches. Only the
 /// Keychain holds credentials. Consent is for one specific server.
 private struct CloudPreferences: Codable {
@@ -53,7 +62,7 @@ final class TelevisionCloud: CloudMediaSyncing {
     private var needsEvents = false
     private var uploads = 0
 
-    private(set) var conflict: CloudProfile?
+    private(set) var conflict: CloudProfileReview?
     private(set) var recommendations: [CloudRecommendation] = []
     private(set) var hasCredential = false
     private(set) var isConnected = false
@@ -201,12 +210,12 @@ final class TelevisionCloud: CloudMediaSyncing {
         profileChanged()
     }
 
-    /// Returns the new follow state. Ignore invalid/empty catalogue entries.
+    /// Only a real change should invalidate a merge proposal or record an event.
     @discardableResult
-    func toggleFollow(_ title: String) -> Bool? {
+    func setFollowing(_ following: Bool, for title: String) -> Bool {
         let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !isSigningOut, !name.isEmpty, name.unicodeScalars.count <= 512 else { return nil }
-        let following = !user.follows.contains(name)
+        guard !isSigningOut, !name.isEmpty, name.unicodeScalars.count <= 512,
+              user.follows.contains(name) != following else { return false }
         if following {
             saved.user.follows.append(name)
             saved.user.follows.sort()
@@ -214,7 +223,7 @@ final class TelevisionCloud: CloudMediaSyncing {
             saved.user.follows.removeAll { $0 == name }
         }
         profileChanged()
-        return following
+        return true
     }
 
     private func profileChanged() {
@@ -226,13 +235,21 @@ final class TelevisionCloud: CloudMediaSyncing {
         schedule()
     }
 
-    func resolveConflict(merge: Bool) {
-        guard let proposal = conflict, isEnabled else { return }
+    func resolveConflict(_ decision: CloudProfileReview.Decision, reviewID: UUID) {
+        guard let review = conflict, review.id == reviewID, review.local == user, isEnabled else { return }
+        let resolution: CloudResolution
+        switch decision {
+        case .workOffline:
+            disconnect()
+            return
+        case .replaceLocal: resolution = .merge
+        case .keepBoth: resolution = .duplicate
+        }
         conflict = nil
         problem = nil
         needsProfile = true
         needsLibrary = true
-        schedule(decision: (merge ? .merge : .duplicate, proposal))
+        schedule(decision: (resolution, review.proposed))
     }
 
     func eventsChanged() {
@@ -280,7 +297,9 @@ final class TelevisionCloud: CloudMediaSyncing {
                         let reply: CloudProfileResult
                         do { reply = try await api.sync(request, resolution: choice?.0, token: credential) }
                         catch {
-                            if session == generation, user == local { conflict = choice?.1 }
+                            if session == generation, user == local, let choice {
+                                conflict = CloudProfileReview(local: local, proposed: choice.1)
+                            }
                             throw error
                         }
                         try check(session)
@@ -296,7 +315,7 @@ final class TelevisionCloud: CloudMediaSyncing {
                             continue
                         }
                         if reply.conflict {
-                            conflict = reply.profile
+                            conflict = CloudProfileReview(local: local, proposed: reply.profile)
                             isConnected = false
                             recommendations = []
                             return

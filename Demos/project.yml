@@ -8,8 +8,6 @@ options:
 packages:
   Art2SlopModules:
     path: ../Art2SlopModules
-  Art2SlopDefinitions:
-    path: ../Art2SlopDefinitions
 
 targetTemplates:
   art2slopTarget:
@@ -20,23 +18,6 @@ targetTemplates:
       Release: Configuration/Signing.xcconfig
 
 targets:
-  art2slopStudio:
-    type: application
-    platform: macOS
-    sources: [art2slopStudio]
-    dependencies:
-      - package: Art2SlopDefinitions
-        product: XUIStudio
-      - package: Art2SlopDefinitions
-        product: Art2SlopScreens
-    settings:
-      base:
-        GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: com.muttniks.art2slopstudio
-        INFOPLIST_KEY_CFBundleDisplayName: art2slop Studio
-        SWIFT_VERSION: "5.0"
-        ENABLE_APP_SANDBOX: NO
-
   art2slop:
     type: application
     templates: [art2slopTarget]
@@ -68,6 +49,7 @@ targets:
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: "11"
         ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.video
         LSRequiresIPhoneOS: true
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
@@ -174,5 +156,4 @@ targets:
         SUPPORTS_MACCATALYST: NO
 
 schemes:
-  art2slopStudio: {build: {targets: {art2slopStudio: all}}, run: {config: Debug}}
   art2slop: {build: {targets: {art2slop: all}}, run: {config: Debug}}

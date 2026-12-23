@@ -11,6 +11,11 @@ struct TelevisionImportReport: Sendable {
         !imported.isEmpty || !skipped.isEmpty || !failures.isEmpty
     }
 
+    var summary: String {
+        guard hasResults else { return "No pending shared files" }
+        return "\(imported.count) added · \(skipped.count) skipped · \(failures.count) failed"
+    }
+
     var message: String {
         var sections: [String] = []
         if !imported.isEmpty {
@@ -26,9 +31,17 @@ struct TelevisionImportReport: Sendable {
     }
 }
 
+/// One-based position in the current picker selection or shared inbox snapshot.
+struct TelevisionImportProgress: Equatable, Sendable {
+    let current: Int
+    let total: Int
+
+    typealias Update = @Sendable (TelevisionImportProgress) -> Void
+}
+
 protocol TelevisionImporting: Sendable {
-    func importFiles(_ urls: [URL]) async -> TelevisionImportReport
-    func processSharedFiles() async -> TelevisionImportReport
+    func importFiles(_ urls: [URL], progress: TelevisionImportProgress.Update) async -> TelevisionImportReport
+    func processSharedFiles(progress: TelevisionImportProgress.Update) async -> TelevisionImportReport
 }
 
 /// Every ingress publishes into the existing iTunes/Finder Documents library.
@@ -58,13 +71,16 @@ actor TelevisionFileImporter: TelevisionImporting {
         self.copyFile = copyFile
     }
 
-    func importFiles(_ urls: [URL]) async -> TelevisionImportReport {
+    func importFiles(
+        _ urls: [URL], progress: TelevisionImportProgress.Update = { _ in }
+    ) async -> TelevisionImportReport {
         guard !urls.isEmpty, !Task.isCancelled else { return TelevisionImportReport() }
         var report = TelevisionImportReport()
         do {
             let directory = try prepareDocumentsDirectory()
-            for source in urls {
+            for (index, source) in urls.enumerated() {
                 if Task.isCancelled { break }
+                progress(.init(current: index + 1, total: urls.count))
                 do {
                     let outcome = try importFile(source, filename: source.lastPathComponent, into: directory)
                     report.record(outcome)
@@ -80,7 +96,7 @@ actor TelevisionFileImporter: TelevisionImporting {
         return report
     }
 
-    func processSharedFiles() async -> TelevisionImportReport {
+    func processSharedFiles(progress: TelevisionImportProgress.Update = { _ in }) async -> TelevisionImportReport {
         var report = TelevisionImportReport()
         guard !Task.isCancelled else { return report }
         do {
@@ -89,8 +105,10 @@ actor TelevisionFileImporter: TelevisionImporting {
             // The consumer's OS lock also excludes other windows/processes.
             // Keep it through every import and acknowledgement, including failures.
             defer { withExtendedLifetime(consumer) {} }
-            for entry in try consumer.entries() {
+            let entries = try consumer.entries()
+            for (index, entry) in entries.enumerated() {
                 if Task.isCancelled { break }
+                progress(.init(current: index + 1, total: entries.count))
                 let job: SharedInbox.Job
                 do {
                     job = try consumer.job(at: entry)

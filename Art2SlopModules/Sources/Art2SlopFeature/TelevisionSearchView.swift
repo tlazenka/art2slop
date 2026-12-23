@@ -8,6 +8,7 @@ import Art2SlopModel
 @MainActor
 struct TelevisionSearchView: View {
     @ObservedObject var appManager: AppManager
+    @ObservedObject var imports: TelevisionImportCoordinator
     let series: [TelevisionSeries]
     let episodes: [TelevisionEpisode]
     @StateObject private var search = TelevisionSearchModel(
@@ -15,8 +16,7 @@ struct TelevisionSearchView: View {
     )
     @StateObject private var watch = TelevisionWatchSuggestionsModel(topics: TelevisionSharedTranscriptSearch())
 
-    /// What the home screen's suggestions are read from: the library, whose
-    /// files are published after its episodes, and the log.
+    /// Refresh suggestions when the library or the activity log changes.
     private var watchSources: [Int] {
         [appManager.listingRevision, appManager.mediaFiles.count, appManager.analyticsRevision]
     }
@@ -31,15 +31,17 @@ struct TelevisionSearchView: View {
     var body: some View {
         let current = request
         List {
+            if let error = appManager.libraryError {
+                libraryFailure(error, searching: current.isSearching)
+            }
             if current.isSearching {
-                if search.resolvedRequest != current {
-                    HStack { ProgressView(); Text("Searching offline…") }
-                } else if let failure = search.failure {
-                    Text(failure)
-                } else {
-                    results
-                }
+                searchResults(for: current)
             } else {
+                if current.local.isEmpty, appManager.libraryError == nil, !imports.isImporting {
+                    ContentUnavailableView {
+                        Text("Tap Import to Get Started")
+                    }
+                }
                 TelevisionLibraryContent(appManager: appManager, series: series, episodes: episodes,
                                          suggestions: watch.suggestions)
             }
@@ -70,6 +72,46 @@ struct TelevisionSearchView: View {
         .refreshable { await appManager.refreshLibrary() }
     }
 
+    @ViewBuilder
+    private func libraryFailure(_ error: String, searching: Bool) -> some View {
+        let retry = Button("Retry Library Refresh") { appManager.refreshTelevisionEpisodes() }
+        if !searching && episodes.isEmpty && appManager.mediaFiles.isEmpty {
+            ContentUnavailableView {
+                Label("Library unavailable", systemImage: "exclamationmark.triangle")
+            } description: {
+                Text(error)
+            } actions: {
+                retry
+            }
+        } else {
+            Section("Library refresh failed") {
+                Text(error)
+                retry
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func searchResults(for current: TelevisionSearchRequest) -> some View {
+        if search.resolvedRequest != current {
+            ProgressView("Searching offline…")
+        } else if let failure = search.failure {
+            ContentUnavailableView("Search unavailable", systemImage: "magnifyingglass", description: Text(failure))
+        } else {
+            let output = search.output
+            if output.historyUnavailable {
+                Text("History is unavailable. Showing metadata-based suggestions.")
+                    .font(.caption).foregroundColor(.secondary)
+            }
+            if output.local.isEmpty, output.catalogue.isEmpty, output.said.isEmpty,
+               !output.transcriptsUnavailable, !output.saidCountIsPartial {
+                ContentUnavailableView.search(text: current.historyText)
+            } else {
+                results
+            }
+        }
+    }
+
     private func suggestionRow(_ suggestion: TelevisionSearchSuggestion) -> some View {
         VStack(alignment: .leading) {
             Text(suggestion.title)
@@ -88,10 +130,6 @@ struct TelevisionSearchView: View {
 
     @ViewBuilder
     private var results: some View {
-        if search.output.historyUnavailable {
-            Text("History is unavailable. Showing metadata-based suggestions.")
-                .font(.caption).foregroundColor(.secondary)
-        }
         Section("On this device (\(search.output.localCount))") {
             if search.output.local.isEmpty {
                 Text("No matching videos or audio.").foregroundColor(.secondary)
@@ -128,23 +166,7 @@ struct TelevisionSearchView: View {
             Section("TVMaze catalogue — not imported (\(search.output.catalogueCount))") {
                 ForEach(search.output.catalogue) { document in
                     NavigationLink {
-                        ScrollView {
-                            VStack(alignment: .leading, spacing: 16) {
-                                row(document, catalogueOnly: true)
-                                FollowShowButton(appManager: appManager, seriesName: document.series)
-                                    .buttonStyle(.borderedProminent)
-                                Text(document.summary)
-                                if document.season != nil && document.episode != nil {
-                                    Text("Import a video named \(document.series) - \(document.code).mp4 to play this episode. This catalogue is metadata only.")
-                                        .font(.footnote).foregroundColor(.secondary)
-                                } else {
-                                    Text("This special has no numbered episode identity in the seed. It is metadata only; the existing import convention requires season and episode numbers.")
-                                        .font(.footnote).foregroundColor(.secondary)
-                                }
-                            }.padding()
-                        }
-                        .navigationTitle(document.series)
-                        .modifier(CloudToolbar(cloud: appManager.cloud))
+                        catalogueDetail(document)
                     } label: {
                         row(document, catalogueOnly: true)
                     }
@@ -155,6 +177,28 @@ struct TelevisionSearchView: View {
                 }
             }
         }
+    }
+
+    private func catalogueDetail(_ document: TelevisionSearchDocument) -> some View {
+        List {
+            Section {
+                if !document.title.isEmpty { Text(document.title).font(.headline) }
+                if !document.summary.isEmpty { Text(document.summary) }
+                Label("Not on this device", systemImage: "book.closed")
+                    .foregroundStyle(.secondary)
+                FollowShowButton(appManager: appManager, seriesName: document.series)
+            } header: {
+                Text("TVMaze · \(document.code)")
+            } footer: {
+                if document.season != nil && document.episode != nil {
+                    Text("The catalogue contains episode details only. To play this episode, import a video named \(document.series) - \(document.code).mp4.")
+                } else {
+                    Text("The catalogue contains episode details only. This special can’t be matched to an import because it lacks a season or episode number.")
+                }
+            }
+        }
+        .navigationTitle(document.series)
+        .modifier(CloudToolbar(cloud: appManager.cloud))
     }
 
     /// Lines said in the files, once they are transcribed. Choosing one plays

@@ -5,7 +5,7 @@ import XCTest
 
 final class PlaybackPresentationTests: XCTestCase {
     @MainActor
-    func testSearchPlaysTheLeadInButKeepsTheMatchingFrameUntilAutoplay() async throws {
+    func testSearchStartsWithLeadInAndCaptionFollowsPlaybackAndCompletedSeeks() async throws {
         let fixture = PresentationTestFixture()
         defer { fixture.close() }
         let episode = playbackTestEpisode(1)
@@ -18,16 +18,35 @@ final class PlaybackPresentationTests: XCTestCase {
         fixture.manager.startPlayback(.episode(episode), from: match)
         await completePlaybackSeek(fixture.manager.playback, fixture.transport, at: 0, finished: true)
         XCTAssertEqual(fixture.transport.seeks.map { $0.time.seconds }, [59.5])
-        let frame = try XCTUnwrap(fixture.manager.transcriptFrame)
-        XCTAssertEqual(frame.url, episode.id)
-        XCTAssertEqual(frame.transcript.selectedText, "Coffee, please.")
-        XCTAssertEqual(frame.transcript.text, "Good morning.\nCoffee, please.\nWith milk?")
-        XCTAssertEqual(frame.seconds, 61.5)
-        XCTAssertEqual(frame.timestamp, "1:01")
+        let player = fixture.manager.playback
+        let request = fixture.manager.playbackRequest
+        fixture.transport.emitDuration(200)
+        await waitUntil { player.duration == 200 }
+
+        // Advance between display ticks. Caption must read the player itself.
+        fixture.transport.currentTime = CMTime(seconds: 84.125, preferredTimescale: 1_000)
+        let first = try XCTUnwrap(player.pauseForCaption(of: .episode(episode)))
+        XCTAssertEqual(first.url, episode.id)
+        XCTAssertEqual(first.seconds, 84.125)
+        XCTAssertEqual(first.timestamp, "1:24")
+        XCTAssertTrue(player.isPaused)
+
+        player.beginSeeking()
+        player.updateSeeking(to: 0.2)
+        XCTAssertNil(player.pauseForCaption(of: .episode(episode)))
+        player.endSeeking()
+        XCTAssertNil(player.pauseForCaption(of: .episode(episode)))
+        await completePlaybackSeek(player, fixture.transport, at: 1, finished: true,
+                                   resolvedTime: CMTime(seconds: 39.875, preferredTimescale: 1_000))
+        let next = try XCTUnwrap(player.pauseForCaption(of: .episode(episode)))
+        XCTAssertEqual(next.seconds, 39.875)
+        XCTAssertNotEqual(next.id, first.id)
+        XCTAssertEqual(first.seconds, 84.125)
+        XCTAssertEqual(fixture.manager.playbackRequest, request)
 
         fixture.transport.emitEnd(for: try XCTUnwrap(fixture.transport.currentItem))
         await waitUntil { !fixture.manager.playHistory.isEmpty }
-        XCTAssertNil(fixture.manager.transcriptFrame)
+        XCTAssertNotEqual(fixture.manager.playbackRequest, request)
         await completeEpisodeReset(fixture.progress, at: 0)
     }
 
@@ -44,21 +63,24 @@ final class PlaybackPresentationTests: XCTestCase {
         manager.startPlayback(.file(playbackTestMediaFile(2)), from: match)
         XCTAssertFalse(manager.isPlaybackPresented)
         manager.startPlayback(.file(file), from: match)
-        let first = try XCTUnwrap(manager.transcriptFrame)
-        XCTAssertEqual(first.seconds, 0.5)
+        await waitUntil { manager.playback.mediaState == .ready }
+        let first = manager.playbackRequest
+        let frame = try XCTUnwrap(manager.playback.pauseForCaption(of: .file(file)))
+        XCTAssertEqual(frame.seconds, 0, "The lead-in is clamped to the beginning")
         manager.startPlayback(file)
-        XCTAssertNil(manager.transcriptFrame)
+        XCTAssertNotEqual(manager.playbackRequest, first)
         manager.startPlayback(.file(file), from: match)
-        XCTAssertNotEqual(try XCTUnwrap(manager.transcriptFrame).id, first.id)
+        await waitUntil { manager.playback.mediaState == .ready }
+        XCTAssertNotEqual(try XCTUnwrap(manager.playback.pauseForCaption(of: .file(file))).id, frame.id)
         manager.stopPlayback()
-        XCTAssertNil(manager.transcriptFrame)
+        XCTAssertNil(manager.playback.pauseForCaption(of: .file(file)))
 
         file.probe.hasVideo = false
         manager.startPlayback(.file(file), from: match)
         await waitUntil { manager.playback.mediaState == .ready }
         XCTAssertTrue(manager.isPlaybackPresented)
         XCTAssertTrue(fixture.transport.seeks.isEmpty, "Lead-in before zero starts at the beginning")
-        XCTAssertNil(manager.transcriptFrame, "A movie container can have only an audio track")
+        XCTAssertNil(manager.playback.pauseForCaption(of: .file(file)), "A movie container can have only an audio track")
     }
 
     @MainActor
@@ -158,6 +180,6 @@ private final class PresentationMetadataProvider: TelevisionMetadataProviding {
 }
 
 private actor PresentationImporter: TelevisionImporting {
-    func importFiles(_ urls: [URL]) async -> TelevisionImportReport { TelevisionImportReport() }
-    func processSharedFiles() async -> TelevisionImportReport { TelevisionImportReport() }
+    func importFiles(_ urls: [URL], progress: TelevisionImportProgress.Update) async -> TelevisionImportReport { TelevisionImportReport() }
+    func processSharedFiles(progress: TelevisionImportProgress.Update) async -> TelevisionImportReport { TelevisionImportReport() }
 }

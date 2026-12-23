@@ -27,51 +27,48 @@ struct AccountSetupSheet: View {
         let screen = entry?.screen ?? .entry
         if let descriptor = Machine.screens.first(where: { $0.state == screen }) {
             let tip = screen == .entry ? prompt : nil
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Image(systemName: descriptor.systemImage)
-                        .font(.largeTitle)
-                        .foregroundStyle(.tint)
-                        .accessibilityHidden(true)
-                    Text(tip?.title ?? descriptor.title)
-                        .font(.title2.bold())
-                        .accessibilityAddTraits(.isHeader)
-                    Text(tip?.message ?? descriptor.message)
+            Form {
+                Section {
+                    Label(tip?.message ?? descriptor.message, systemImage: descriptor.systemImage)
                     ForEach(descriptor.fields, id: \.name) { field in
                         if field.name == "username" {
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text(field.label).font(.subheadline.bold())
-                                TextField(field.label, text: $model.username)
-                                    .textFieldStyle(.roundedBorder)
-                                    .textContentType(field.contentType == "username" ? .username : nil)
-                                    .keyboardType(field.contentType == "username" ? .asciiCapable : .default)
-                                    .textInputAutocapitalization(.never)
-                                    .autocorrectionDisabled()
-                                    .submitLabel(.continue)
-                                    .onSubmit {
-                                        if let action = descriptor.actions.first {
-                                            model.perform(action, on: entry)
-                                        }
+                            TextField(field.label, text: $model.username)
+                                .textContentType(field.contentType == "username" ? .username : nil)
+                                .keyboardType(field.contentType == "username" ? .asciiCapable : .default)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .submitLabel(.continue)
+                                .onSubmit {
+                                    if let action = descriptor.actions.first {
+                                        model.perform(action, on: entry)
                                     }
-                                if let error = model.presentationErrorMessage {
-                                    Text(error).font(.footnote).foregroundStyle(.red)
                                 }
-                            }
                         }
                     }
                     if case let .review(_, name, _) = model.state, screen == .review {
-                        Text(name.value).font(.headline).textSelection(.enabled)
+                        LabeledContent("Username") {
+                            Text(verbatim: name.value).textSelection(.enabled)
+                        }
                     }
-                    if let tip {
-                        if let note = tip.note { Text(note).font(.footnote).foregroundStyle(.secondary) }
-                        FeaturePromptReason(prompt: tip)
+                } footer: {
+                    if screen == .entry, let error = model.presentationErrorMessage {
+                        Text(error).foregroundStyle(.red)
+                    }
+                    if let note = tip?.note { Text(note) }
+                }
+                if !descriptor.actions.isEmpty {
+                    Section {
+                        ForEach(descriptor.actions, id: \.name) { action in
+                            Button(action.title) { model.perform(action, on: entry) }
+                                .disabled(!model.isEnabled(action))
+                        }
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 24)
-                .padding(.bottom)
+                if let tip { FeaturePromptReason(prompt: tip) }
             }
             .scrollDismissesKeyboard(.interactively)
+            .navigationTitle(tip?.title ?? descriptor.title)
+            .navigationBarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(descriptor.back == nil)
             .toolbar {
                 if descriptor.kind == .success {
@@ -80,20 +77,8 @@ struct AccountSetupSheet: View {
                     }
                 } else {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button(tip == nil ? "Cancel" : "Not now") { dismiss() }
+                        Button(tip == nil ? "Cancel" : "Not now", role: .cancel) { dismiss() }
                     }
-                }
-            }
-            .safeAreaInset(edge: .bottom) {
-                ForEach(descriptor.actions, id: \.name) { action in
-                    Button { model.perform(action, on: entry) } label: {
-                        Text(action.title).frame(maxWidth: .infinity)
-                    }
-                    .disabled(!model.isEnabled(action))
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 8)
                 }
             }
         }

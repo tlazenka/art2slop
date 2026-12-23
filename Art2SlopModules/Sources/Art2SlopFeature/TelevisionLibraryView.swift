@@ -16,11 +16,8 @@ struct TelevisionLibraryContent: View {
         if appManager.cloud.isConnected, !appManager.cloud.recommendations.isEmpty {
             Section {
                 ForEach(appManager.cloud.recommendations, id: \.seriesName) { suggestion in
-                    HStack {
-                        Text(suggestion.seriesName)
-                        Spacer()
+                    LabeledContent(suggestion.seriesName) {
                         FollowShowButton(appManager: appManager, seriesName: suggestion.seriesName)
-                            .buttonStyle(.bordered)
                     }
                 }
             } header: {
@@ -85,11 +82,7 @@ struct TelevisionMediaFileRow: View {
     let file: TelevisionMediaFile
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: file.isAudio ? "waveform" : "film")
-                .frame(width: 28)
-                .foregroundColor(.secondary)
-                .accessibilityHidden(true)
+        Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text(file.title)
                     .bold()
@@ -99,8 +92,11 @@ struct TelevisionMediaFileRow: View {
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
+        } icon: {
+            Image(systemName: file.isAudio ? "waveform" : "film")
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
         }
-        .padding(.vertical, 6)
     }
 
     private var detail: String {

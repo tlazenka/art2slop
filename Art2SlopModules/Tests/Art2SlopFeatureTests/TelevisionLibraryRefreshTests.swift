@@ -268,11 +268,11 @@ private final class RefreshMetadataProvider: TelevisionMetadataProviding {
 }
 
 private actor SuccessfulRefreshImporter: TelevisionImporting {
-    func importFiles(_ urls: [URL]) async -> TelevisionImportReport {
+    func importFiles(_ urls: [URL], progress: TelevisionImportProgress.Update) async -> TelevisionImportReport {
         TelevisionImportReport(imported: urls.map(\.lastPathComponent))
     }
 
-    func processSharedFiles() async -> TelevisionImportReport { TelevisionImportReport() }
+    func processSharedFiles(progress: TelevisionImportProgress.Update) async -> TelevisionImportReport { TelevisionImportReport() }
 }
 
 @MainActor

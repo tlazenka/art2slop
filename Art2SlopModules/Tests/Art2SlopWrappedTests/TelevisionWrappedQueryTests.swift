@@ -25,7 +25,7 @@ final class TelevisionWrappedQueryTests: XCTestCase {
         let checked = try await runCases(of: "feature_prompt")
         XCTAssertEqual(checked, 5, "Every fixture expectation ran")
         let account = try await runCases(of: "account_prompt")
-        XCTAssertEqual(account, 6, "Every account and overlapping prompt expectation ran")
+        XCTAssertEqual(account, 6, "Every account prompt expectation ran")
     }
 
     func testSignOutRequiresTheLatestTapAndIsNeverAnAutomaticPrompt() async throws {
@@ -57,7 +57,7 @@ final class TelevisionWrappedQueryTests: XCTestCase {
         XCTAssertNil(stale)
     }
 
-    func testPromptSQLReproducesBothEligibleRulesInPriorityOrder() async throws {
+    func testPromptSQLShowsOnlyTheUsernameRuleEvenAfterRepeatedPlaybackTaps() async throws {
         let log = try LocalAnalytics(path: ":memory:")
         for event in ["app_launch", "app_launch", "follow_show", "follow_show", "play_pause", "play_pause", "play_pause"] {
             try await log.logEvent(event)
@@ -66,17 +66,17 @@ final class TelevisionWrappedQueryTests: XCTestCase {
         let first = try await queries.featurePrompt(from: log)
         let account = try XCTUnwrap(first)
         let next = try await queries.featurePrompt(from: log, excluding: [account.id])
-        let button = try XCTUnwrap(next)
         XCTAssertEqual(account.id, "account_username")
-        XCTAssertEqual(button.id, "bluetooth_button")
-        XCTAssertEqual(account.triggerSQL, button.triggerSQL)
+        XCTAssertNil(next)
+        XCTAssertFalse(account.triggerSQL.localizedCaseInsensitiveContains("bluetooth"))
+        XCTAssertFalse(account.triggerSQL.localizedCaseInsensitiveContains("flic"))
 
-        let rows = try await log.read(button.triggerSQL, parameters: [
+        let rows = try await log.read(account.triggerSQL, parameters: [
             "start": .real(0), "end": .real(TelevisionWrappedQueries.allTimeEnd.timeIntervalSince1970),
             "limit": .integer(2),
         ])
-        XCTAssertEqual(rows.compactMap { $0["id"].string }, [account.id, button.id])
-        XCTAssertEqual(rows.compactMap { $0["reason"].string }, [account.reason, button.reason])
+        XCTAssertEqual(rows.compactMap { $0["id"].string }, [account.id])
+        XCTAssertEqual(rows.compactMap { $0["reason"].string }, [account.reason])
     }
 
     func testSecondLaunchCanCompleteTheRuleAndAnAppearanceSurvivesRelaunch() async throws {
@@ -86,7 +86,7 @@ final class TelevisionWrappedQueryTests: XCTestCase {
         do {
             let log = try LocalAnalytics(path: database.path)
             try await log.logEvent("app_launch")
-            for _ in 0..<4 { try await log.logEvent("play_pause") }
+            for _ in 0..<4 { try await log.logEvent("follow_show") }
             let pending = try await queries.featurePrompt(from: log)
             XCTAssertNil(pending)
         }
@@ -95,9 +95,9 @@ final class TelevisionWrappedQueryTests: XCTestCase {
             try await log.logEvent("app_launch")
             let pending = try await queries.featurePrompt(from: log)
             let prompt = try XCTUnwrap(pending)
-            XCTAssertEqual(prompt.id, "bluetooth_button")
-            XCTAssertEqual(prompt.reason, "This tip appears after 2 app launches and 3 taps on Play/Pause.")
-            XCTAssertEqual(prompt.activity, "On this device · 2 launches · 4 taps")
+            XCTAssertEqual(prompt.id, "account_username")
+            XCTAssertEqual(prompt.reason, "This tip appears after 2 app launches and 2 show follows.")
+            XCTAssertEqual(prompt.activity, "On this device · 2 launches · 4 show follows")
             try await log.logEvent("feature_prompt_shown", parameters: ["prompt_id": .string(prompt.id)])
         }
         let log = try LocalAnalytics(path: database.path)

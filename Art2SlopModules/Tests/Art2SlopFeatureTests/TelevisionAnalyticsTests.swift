@@ -6,7 +6,7 @@ import XCTest
 @testable import Art2SlopFeature
 
 final class TelevisionAnalyticsTests: XCTestCase {
-    func testGeneratedFollowsTriggerAccountPromptAndExclusionLeavesBluetoothEligible() async throws {
+    func testGeneratedFollowsTriggerOnlyTheAccountPrompt() async throws {
         let log = try LocalAnalytics(path: ":memory:")
         let queries = try TelevisionWrappedQueries()
         for event in [TrackingEvent.appLaunch, .appLaunch, .followShow(seriesName: "Harbor"), .unfollowShow(seriesName: "Harbor")] {
@@ -21,10 +21,10 @@ final class TelevisionAnalyticsTests: XCTestCase {
         XCTAssertEqual(eligible?.id, "account_username")
         for _ in 0..<3 { try await log.logTelevisionEvent(.playPause) }
         let other = try await queries.featurePrompt(from: log, excluding: ["account_username"])
-        XCTAssertEqual(other?.id, "bluetooth_button")
+        XCTAssertNil(other)
     }
 
-    func testGeneratedEventsDriveTheBluetoothRule() async throws {
+    func testPlayPauseRemainsLoggedWithoutOpeningButtonSetup() async throws {
         let log = try LocalAnalytics(path: ":memory:")
         let queries = try TelevisionWrappedQueries()
         for event in [TrackingEvent.appLaunch, .playPause, .playPause, .appLaunch] {
@@ -35,11 +35,9 @@ final class TelevisionAnalyticsTests: XCTestCase {
 
         try await log.logTelevisionEvent(.playPause)
         let eligible = try await queries.featurePrompt(from: log)
-        let prompt = try XCTUnwrap(eligible)
-        XCTAssertEqual(prompt.id, "bluetooth_button")
-        try await log.logTelevisionEvent(.featurePromptShown(promptID: prompt.id))
-        let after = try await queries.featurePrompt(from: log)
-        XCTAssertNil(after)
+        XCTAssertNil(eligible)
+        let rows = try await log.read("SELECT count(*) AS taps FROM analytics WHERE event = 'play_pause'")
+        XCTAssertEqual(rows.first?["taps"], .integer(3))
     }
 
     func testWrappedCountsGeneratedPlaybackEvents() async throws {

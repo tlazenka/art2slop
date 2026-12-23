@@ -25,7 +25,7 @@ protocol PlaybackPlayer: AnyObject {
     func play()
     func pause()
     func cancelPendingSeeks()
-    func seek(to time: CMTime) async -> Bool
+    func seek(to time: CMTime, precise: Bool) async -> Bool
     func durationValues(of item: AVPlayerItem) -> AsyncStream<Double>
     func timeValues(every interval: Double) -> AsyncStream<Double>
     func endEvents(of item: AVPlayerItem) -> AsyncStream<Void>
@@ -67,12 +67,17 @@ final class AVPlaybackPlayer: PlaybackPlayer {
     func pause() { player.pause() }
     func cancelPendingSeeks() { player.currentItem?.cancelPendingSeeks() }
 
-    func seek(to time: CMTime) async -> Bool {
+    func seek(to time: CMTime, precise: Bool) async -> Bool {
         guard !Task.isCancelled else { return false }
         // The owner cancels native seeks before replacing a position request.
         // Capture this player so an obsolete await cannot switch to a rebuilt one.
         let observedPlayer = player
-        let finished = await observedPlayer.seek(to: time)
+        let finished: Bool
+        if precise {
+            finished = await observedPlayer.seek(to: time, toleranceBefore: .zero, toleranceAfter: .zero)
+        } else {
+            finished = await observedPlayer.seek(to: time)
+        }
         return finished && !Task.isCancelled
     }
 

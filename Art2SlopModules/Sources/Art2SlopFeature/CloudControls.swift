@@ -50,6 +50,15 @@ struct CloudButton: View {
     }
 
     var body: some View {
+        HStack {
+            if let problem = cloud.problem {
+                ServerIssueButton(cloud: cloud, problem: problem)
+            }
+            connectionButton
+        }
+    }
+
+    private var connectionButton: some View {
         Button {
             if !cloud.hasServer {
                 cloud.connect() // Shows the configuration message without opening a session.
@@ -88,73 +97,100 @@ struct CloudButton: View {
     }
 }
 
+/// Leave the Scala toggle available even when sync needs attention. Display
+/// details on demand so a background retry cannot interrupt playback.
+@MainActor
+private struct ServerIssueButton: View {
+    let cloud: TelevisionCloud
+    let problem: String
+    @State private var showingDetails = false
+
+    var body: some View {
+        Button("Server problem", systemImage: "exclamationmark.circle") {
+            showingDetails = true
+        }
+        .labelStyle(.iconOnly)
+        .help("Server problem")
+        .accessibilityValue(problem)
+        .accessibilityIdentifier("tv.cloud.problem")
+        .alert("Server problem", isPresented: $showingDetails) {
+            if cloud.isEnabled {
+                Button("Retry sync", action: cloud.retry)
+                    .disabled(cloud.isUploading || cloud.conflict != nil)
+            }
+            Button("Dismiss", role: .cancel) {
+                if cloud.problem == problem { cloud.problem = nil }
+            }
+        } message: {
+            Text(verbatim: problem)
+        }
+    }
+}
+
 /// Only the frontmost navigation stack presents a pending conflict. The
 /// proposal stays with the sync coordinator until the user makes a decision.
 @MainActor
 struct CloudNotices: ViewModifier {
     let cloud: TelevisionCloud
     let isActive: Bool
-    @State private var reviewedProposal: CloudProfile?
 
-    func body(content: Content) -> some View {
-        content
-            .alert("Profiles differ", isPresented: showingConflict(review: false), presenting: cloud.conflict) { proposal in
-                Button("Review merge") { reviewedProposal = proposal }
-                Button("Keep both") { resolve(proposal, merge: false) }
-                Button("Work offline", role: .cancel, action: workOffline)
-            } message: { _ in
-                Text("Your local and server profiles differ. Review the server’s suggested merge, or keep both profiles separately.")
-            }
-            .alert("Replace this device’s profile?", isPresented: showingConflict(review: true), presenting: cloud.conflict) { proposal in
-                Button("Replace local profile", role: .destructive) { resolve(proposal, merge: true) }
-                Button("Keep both") { resolve(proposal, merge: false) }
-                Button("Work offline", role: .cancel, action: workOffline)
-            } message: { proposal in
-                Text("On this device\n\(summary(cloud.user))\n\nSuggested merge\n\(summary(proposal))\n\nReplacing your local profile applies the suggested username and follows. Keep both to preserve separate copies.")
-            }
-            .safeAreaInset(edge: .bottom) {
-                if isActive, let problem = cloud.problem {
-                    HStack {
-                        Text(problem)
-                            .font(.footnote)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        if cloud.isEnabled {
-                            Button("Retry", action: cloud.retry)
-                        }
-                        Button { cloud.problem = nil } label: {
-                            Label("Dismiss server message", systemImage: "xmark.circle.fill")
-                        }
-                        .labelStyle(.iconOnly)
-                    }
-                    .padding()
-                    .background(.regularMaterial)
-                }
-            }
-    }
-
-    private func showingConflict(review: Bool) -> Binding<Bool> {
+    private var activeReview: Binding<CloudProfileReview?> {
         Binding(
-            get: { isActive && cloud.conflict != nil && (reviewedProposal == cloud.conflict) == review },
-            set: { _ in } // Only an explicit choice resolves a conflict.
+            get: { isActive ? cloud.conflict : nil },
+            set: { _ in } // Dismissing a presentation never resolves the conflict.
         )
     }
 
-    private func resolve(_ proposal: CloudProfile, merge: Bool) {
-        defer { reviewedProposal = nil }
-        guard cloud.conflict == proposal else { return }
-        cloud.resolveConflict(merge: merge)
+    func body(content: Content) -> some View {
+        content.sheet(item: activeReview) { review in
+            ProfileReviewSheet(review: review, problem: cloud.problem) { decision in
+                cloud.resolveConflict(decision, reviewID: review.id)
+            }
+            .interactiveDismissDisabled()
+        }
+    }
+}
+
+@MainActor
+private struct ProfileReviewSheet: View {
+    let review: CloudProfileReview
+    let problem: String?
+    let decide: (CloudProfileReview.Decision) -> Void
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let problem {
+                    Label(problem, systemImage: "exclamationmark.triangle")
+                }
+                profile("On this device", review.local)
+                profile("Suggested merge", review.proposed)
+                Section {
+                    Button("Replace local profile", role: .destructive) { decide(.replaceLocal) }
+                    Button("Keep both profiles") { decide(.keepBoth) }
+                    Button("Work offline") { decide(.workOffline) }
+                } footer: {
+                    Text("Replacing the local profile applies the suggested username and follows to this device. You can also keep the profiles separate or work offline without changing either profile.")
+                }
+            }
+            .navigationTitle("Review profile changes")
+            .navigationBarTitleDisplayMode(.inline)
+        }
     }
 
-    private func workOffline() {
-        reviewedProposal = nil
-        cloud.disconnect()
-    }
-
-    private func summary(_ profile: CloudProfile) -> String {
-        let names = profile.follows.prefix(3).joined(separator: ", ")
-        let remaining = profile.follows.count - 3
-        let follows = profile.follows.isEmpty ? "No follows" : names + (remaining > 0 ? " and \(remaining) more" : "")
-        return "\(profile.username ?? "No username")\n\(follows)"
+    private func profile(_ title: LocalizedStringKey, _ profile: CloudProfile) -> some View {
+        Section(title) {
+            LabeledContent("Username", value: profile.username ?? "No username")
+            if profile.follows.isEmpty {
+                LabeledContent("Following", value: "None")
+            } else {
+                DisclosureGroup("Following (\(profile.follows.count))") {
+                    ForEach(profile.follows, id: \.self) { name in
+                        Text(verbatim: name)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -164,12 +200,15 @@ struct FollowShowButton: View {
     let seriesName: String
 
     var body: some View {
-        let following = appManager.cloud.user.follows.contains(seriesName.trimmingCharacters(in: .whitespacesAndNewlines))
-        Button {
-            appManager.toggleFollow(seriesName)
-        } label: {
-            Label(following ? "Unfollow" : "Follow", systemImage: following ? "minus.circle" : "plus.circle")
+        let name = seriesName.trimmingCharacters(in: .whitespacesAndNewlines)
+        Toggle(isOn: Binding(
+            get: { appManager.cloud.user.follows.contains(name) },
+            set: { appManager.setFollowing($0, for: name) }
+        )) {
+            Label("Follow", systemImage: "star")
         }
-        .accessibilityLabel(following ? "Unfollow \(seriesName)" : "Follow \(seriesName)")
+        .toggleStyle(.button)
+        .disabled(appManager.cloud.isSigningOut)
+        .accessibilityLabel("Follow \(name)")
     }
 }

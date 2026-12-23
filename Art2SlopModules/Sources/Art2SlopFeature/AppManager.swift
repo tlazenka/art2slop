@@ -53,7 +53,7 @@ final class AppManager: ObservableObject {
     @Published private(set) var listingRevision = 0
     @Published private(set) var videoState: VideoState = .loading
     @Published private(set) var isPlaybackPresented = false
-    @Published private(set) var transcriptFrame: TranscriptFrame?
+    @Published private(set) var playbackRequest = UUID()
     @Published private(set) var libraryError: String?
     /// Videos and audio in Documents that are not episodes, by title.
     @Published private(set) var mediaFiles: [TelevisionMediaFile] = []
@@ -74,7 +74,6 @@ final class AppManager: ObservableObject {
     private let metadataProvider: any TelevisionMetadataProviding
     private let libraryProbing: any TelevisionLibraryProbing
     private var libraryRequest = UUID()
-    private var playbackRequest = UUID()
     private var volumeActivityObservation: Task<Void, Never>?
     private var playbackEventsTask: Task<Void, Never>?
     private var importEventsTask: Task<Void, Never>?
@@ -174,22 +173,20 @@ final class AppManager: ObservableObject {
         case let .recoveryRequired(media, session):
             guard session == playback.sessionID else { return }
             // A transport reset can happen while the editor is open.
-            beginPlaybackRequest(frame: transcriptFrame?.url == media.id ? transcriptFrame : nil)
+            beginPlaybackRequest()
             if isPlaybackPresented { videoState = VideoState(playing: media) }
         case let .played(media, seconds):
             logAnalytics(media.playTimeEvent(seconds: seconds))
         case .playPause:
-            logAnalytics(.playPause, refresh: .featurePrompt)
+            logAnalytics(.playPause, refresh: .none)
         }
     }
 
-    /// A search selection belongs to one request, even when the same file
-    /// is replayed or the player stays on screen through autoplay.
-    private func beginPlaybackRequest(frame: TranscriptFrame? = nil) {
+    /// A new request invalidates any open frame editor, even on a replay of the same file.
+    private func beginPlaybackRequest() {
         playbackRequest = UUID()
         autoplayTask?.cancel()
         autoplayTask = nil
-        transcriptFrame = frame
     }
 
     func startPlayback(_ episode: TelevisionEpisode) {
@@ -202,7 +199,7 @@ final class AppManager: ObservableObject {
 
     func startPlayback(_ media: PlaybackMedia, from match: TelevisionSaidMatch? = nil) {
         if let match, match.document.localURL != media.localUrl { return }
-        beginPlaybackRequest(frame: match.flatMap { $0.frame(for: media) })
+        beginPlaybackRequest()
         onUserInteraction(context: .startingVideo)
         videoState = VideoState(playing: media)
         logAnalytics(media.startEvent(origin: .manual))
@@ -256,9 +253,9 @@ final class AppManager: ObservableObject {
         logAnalytics(.featurePromptShown(promptID: prompt.id), refresh: .none)
     }
 
-    func toggleFollow(_ seriesName: String) {
-        guard let added = cloud.toggleFollow(seriesName) else { return }
-        if added {
+    func setFollowing(_ following: Bool, for seriesName: String) {
+        guard cloud.setFollowing(following, for: seriesName) else { return }
+        if following {
             logAnalytics(.followShow(seriesName: seriesName), refresh: .featurePrompt)
         } else {
             logAnalytics(.unfollowShow(seriesName: seriesName), refresh: .none)
@@ -491,7 +488,9 @@ final class AppManager: ObservableObject {
             do {
                 let episodes = try await library.loadEpisodes()
                 guard !Task.isCancelled, self?.libraryRequest == request else { return }
-                self?.appState = .televisionEpisodeSelection(([], episodes))
+                // Show episodes immediately. An empty listing must wait for standalone videos and audio.
+                let listing = AppState.televisionEpisodeSelection(([], episodes))
+                if !episodes.isEmpty { self?.appState = listing }
                 do {
                     let files = try await library.loadMediaFiles()
                     guard !Task.isCancelled, self?.libraryRequest == request else { return }
@@ -501,6 +500,7 @@ final class AppManager: ObservableObject {
                     guard !Task.isCancelled, let self, self.libraryRequest == request else { return }
                     self.libraryError = error.localizedDescription
                 }
+                if episodes.isEmpty { self?.appState = listing }
                 do {
                     let (series, enriched) = try await metadata.loadDetails(for: episodes)
                     guard !Task.isCancelled, let self, self.libraryRequest == request else { return }

@@ -58,28 +58,87 @@ struct CaptionPicture: Transferable {
     }
 }
 
+/// Resolve the measured text bounds in the picture's coordinate space during
+/// layout, including the single render pass used by ImageRenderer.
+private struct BubbleBounds: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>? { nil }
+
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = nextValue() ?? value
+    }
+}
+
 private struct CaptionOverlay: View {
     let caption: FrameCaption
     let move: ((CaptionPlacement) -> Void)?
     @GestureState private var translation = CGSize.zero
+    @GestureState private var arrowDrag = CGSize.zero
 
     var body: some View {
         GeometryReader { proxy in
             let size = proxy.size
             let unit = min(size.width, size.height * 1.5) / 360
             let placement = caption.placement
+            let preview = placement.moved(by: translation, in: size)
             ZStack {
                 Color.clear.contentShape(Rectangle())
                     .onTapGesture { point in move?(placement.moved(to: point, in: size)) }
-                BubbleLayout(placement: placement.moved(by: translation, in: size), margin: 8 * unit) {
+                BubbleLayout(placement: preview, margin: 8 * unit) {
                     bubble(unit: unit)
                         .gesture(DragGesture(minimumDistance: 2, coordinateSpace: .named("picture"))
                             .updating($translation) { value, delta, _ in delta = value.translation }
                             .onEnded { move?(placement.moved(by: $0.translation, in: size)) })
                 }
+                .backgroundPreferenceValue(BubbleBounds.self) { anchor in
+                    if let anchor {
+                        let rect = proxy[anchor]
+                        let tip = preview.tip(for: rect, in: size, unit: unit, translation: arrowDrag)
+                        if let tail = CaptionTail(bubble: rect, tip: tip, unit: unit) {
+                            Path { path in
+                                path.move(to: tail.start)
+                                path.addLine(to: tail.end)
+                                path.addQuadCurve(to: tail.tip, control: tail.control)
+                                path.closeSubpath()
+                            }
+                            .fill(caption.fill)
+                            .allowsHitTesting(false)
+                        }
+                    }
+                }
+                .compositingGroup()
+                .shadow(color: .black.opacity(0.28), radius: 3 * unit, y: 2 * unit)
+                .overlayPreferenceValue(BubbleBounds.self) { anchor in
+                    if let anchor, let move {
+                        arrowTarget(for: proxy[anchor], placement: preview, size: size, unit: unit, move: move)
+                    }
+                }
             }
             .coordinateSpace(name: "picture")
         }
+    }
+
+    /// Drag the arrow itself without obscuring the face or snapping to the finger.
+    private func arrowTarget(for rect: CGRect, placement: CaptionPlacement, size: CGSize, unit: CGFloat,
+                             move: @escaping (CaptionPlacement) -> Void) -> some View {
+        let tip = placement.tip(for: rect, in: size, unit: unit, translation: arrowDrag)
+        let aim: (CGSize) -> Void = { delta in
+            let point = placement.tip(for: rect, in: size, unit: unit, translation: delta)
+            move(placement.pointing(at: point, in: size))
+        }
+        return Color.clear
+            .frame(width: 44, height: 44)
+            .contentShape(Circle())
+            .highPriorityGesture(DragGesture(minimumDistance: 2, coordinateSpace: .named("picture"))
+                .updating($arrowDrag) { value, delta, _ in delta = value.translation }
+                .onEnded { aim($0.translation) })
+            .accessibilityElement()
+            .accessibilityLabel("Quote arrow")
+            .accessibilityIdentifier("tv.caption.arrow")
+            .accessibilityAction(named: "Move arrow left") { aim(CGSize(width: -4, height: 0)) }
+            .accessibilityAction(named: "Move arrow right") { aim(CGSize(width: 4, height: 0)) }
+            .accessibilityAction(named: "Move arrow up") { aim(CGSize(width: 0, height: -4)) }
+            .accessibilityAction(named: "Move arrow down") { aim(CGSize(width: 0, height: 4)) }
+            .position(tip)
     }
 
     @MainActor
@@ -93,25 +152,14 @@ private struct CaptionOverlay: View {
             .padding(.vertical, 9 * unit)
             .frame(minWidth: 46 * unit)
             .background(caption.fill, in: RoundedRectangle(cornerRadius: 16 * unit))
-            .overlay(alignment: .bottomLeading) {
-                Path { path in
-                    path.move(to: .zero)
-                    path.addLine(to: CGPoint(x: 18 * unit, y: 0))
-                    path.addQuadCurve(to: CGPoint(x: 0, y: 13 * unit),
-                                      control: CGPoint(x: 14 * unit, y: 9 * unit))
-                    path.addQuadCurve(to: .zero, control: CGPoint(x: 5 * unit, y: 5 * unit))
-                }
-                .fill(caption.fill)
-                .frame(width: 18 * unit, height: 13 * unit)
-                .offset(x: 13 * unit, y: 11 * unit)
-            }
+            .accessibilityHidden(true)
+            .anchorPreference(key: BubbleBounds.self, value: .bounds) { $0 }
             .padding(.bottom, 11 * unit)
-            .compositingGroup()
-            .shadow(color: .black.opacity(0.28), radius: 3 * unit, y: 2 * unit)
     }
 }
 
-/// Measure the complete bubble, including its tail, before clamping to the frame.
+/// Reserve room for the default tail, even after pinning, so dragging its
+/// endpoint never shifts the text.
 private struct BubbleLayout: Layout {
     let placement: CaptionPlacement
     let margin: CGFloat

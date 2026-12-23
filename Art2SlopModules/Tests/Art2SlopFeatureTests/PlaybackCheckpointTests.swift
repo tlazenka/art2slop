@@ -11,7 +11,7 @@ final class PlaybackCheckpointTests: XCTestCase {
             let episode = playbackTestEpisode(1)
             await startReadyPlayback(fixture, episode: episode)
             let progressObservation = try XCTUnwrap(fixture.transport.timeObservations.first { $0.interval == 5 })
-            let displayObservation = try XCTUnwrap(fixture.transport.timeObservations.first { $0.interval == 0.5 })
+            let displayObservation = try XCTUnwrap(fixture.transport.timeObservations.first { $0.interval == PlaybackModel.displayInterval })
             fixture.transport.emitDuration(200)
             await waitUntil { fixture.model.duration == 200 }
             fixture.transport.currentTime = CMTime(seconds: 12.5, preferredTimescale: 600)
