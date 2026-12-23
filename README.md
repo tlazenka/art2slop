@@ -2,10 +2,11 @@
 
 <img width="538" height="378" alt="nermo" src="https://github.com/user-attachments/assets/9c3c5c36-ed5c-4a5b-b0bc-1668138923ca" />
 
-## Workflow
+## Pipeline
 
-<img width="320" height="696" alt="nermos" src="https://github.com/user-attachments/assets/433ebf4e-de9d-42bc-a97c-22afa7b093c4" />
+<img width="320" height="696" alt="nermos" src="https://github.com/user-attachments/assets/201c3987-c155-44d0-b330-dc19066de5fe" />
 
+(_some portions sped up)_
 
 ## iOS and Mac Catalyst, Xcode 27
 
