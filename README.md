@@ -25,7 +25,7 @@ Choose the **art2slop** scheme and run it on an iOS simulator or My Mac. (Typica
 
 The app is offline-first, and in most cases can be offline-only, but see below for server support
 
-## Scala, Play!, and Postgres, Docker compose
+## Scala, Play!, Postgres, and Docker compose
 
 From the repository root, start the Play! and Postgres services with [Docker](https://www.docker.com/get-started)
 
@@ -48,13 +48,18 @@ psql -h localhost -p 5433 -U tv_owner -d tvblaster
 
 ## FQA (Frequently Questioned Answers)
 
-Why does the Xcode project take so long to compile?
+Q. Why does the Xcode project take so long to compile?
 
-_Likely_ due to (mis)use of some Swift macros, underpinning what's technically not dead code (it pops up a mock Bluetooth® wizard)
+A. _Likely_ due to (mis)use of some Swift macros, underpinning what's technically not dead code (it pops up a mock Bluetooth® wizard)
 
-## _🇪🇪 Bug bounty 🇪🇪_
+## _🇪🇪 Bug Bounty 🇪🇪_
 
 As of 12/22/26, we've discovered some inconsistencies with how [Image Playground](https://developer.apple.com/documentation/imageplayground) treats Pope Urban VI
+
+| Pope | Antipope |
+| --- | --- |
+| <img width="1136" height="880" alt="pope" src="https://github.com/user-attachments/assets/9c5f8388-22cb-4917-a040-244508c0bcf7" /> | <img width="1136" height="880" alt="antipope" src="https://github.com/user-attachments/assets/ce955818-80b8-4e70-b358-ed227df976ed" /> |
+
 
 _Recommendations_
 
