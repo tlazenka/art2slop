@@ -83,15 +83,38 @@ extension TelevisionSharedTranscriptSearch: TelevisionTopicNeighbors {
     }
 }
 
-/// A selection identifies the same still as playback advances or the user
-/// scrubs. Selecting the line again starts a fresh edit.
+extension PlaybackMedia {
+    var supportsCaptions: Bool {
+        localUrl.isFileURL && !isAudio && probe.status != .unsupported
+    }
+
+    /// The editor, transcript lookup and still generator share one millisecond timestamp.
+    func captionFrame(at seconds: TimeInterval, duration: TimeInterval = 0) -> TranscriptFrame? {
+        guard supportsCaptions, seconds >= 0,
+              var time = Int64(exactly: (seconds * 1_000).rounded()) else { return nil }
+        let length = duration > 0 ? duration : (probe.duration ?? 0)
+        if let end = Int64(exactly: (length * 1_000).rounded(.up)), end > 0 {
+            time = min(time, end - 1) // The end of the video is exclusive.
+        }
+        return TranscriptFrame(url: localUrl, milliseconds: time)
+    }
+}
+
+/// Frozen when the editor opens, independent of the original search or a later seek.
 struct TranscriptFrame: Identifiable, Equatable, Sendable {
     let id = UUID()
     let url: URL
-    let seconds: TimeInterval
-    let transcript: CaptionTranscript
+    let milliseconds: Int64
 
+    var seconds: TimeInterval { Double(milliseconds) / 1_000 }
     var timestamp: String { TelevisionSaidMatch.timestamp(seconds) }
+
+    func transcript(in library: TelevisionContentLibrary) async throws -> CaptionTranscript? {
+        guard let passage = try await library.store.captionPassage(at: url.lastPathComponent, milliseconds: milliseconds)
+        else { return nil }
+        return CaptionTranscript(line: passage.line, precedingLines: passage.precedingLines,
+                                 followingLines: passage.followingLines)
+    }
 }
 
 /// A library item whose transcript says the search, with the line that says
@@ -113,16 +136,6 @@ struct TelevisionSaidMatch: Hashable, Sendable, Identifiable {
     var id: String { document.id }
 
     var playbackStart: TimeInterval { max(0, start - Self.lead) }
-
-    /// Play the lead-in, but caption the first frame of the matching line.
-    func frame(for media: PlaybackMedia) -> TranscriptFrame? {
-        guard media.localUrl.isFileURL, !media.isAudio, media.probe.status != .unsupported,
-              start.isFinite, start >= 0 else { return nil }
-        if let duration = media.probe.duration, duration > 0, start >= duration { return nil }
-        let transcript = CaptionTranscript(line: line, precedingLines: passage.precedingLines,
-                                           followingLines: passage.followingLines)
-        return TranscriptFrame(url: media.localUrl, seconds: start, transcript: transcript)
-    }
 
     var timestamp: String { Self.timestamp(start) }
 

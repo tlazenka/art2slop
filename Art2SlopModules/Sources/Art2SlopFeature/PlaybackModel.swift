@@ -35,6 +35,8 @@ final class PlaybackModel: ObservableObject {
     private var needsPlayerRebuild = false
     private var itemIsReady = false
     private var positionRequest: UUID?
+    private var isDraggingPosition = false
+    private var scrubTarget: CMTime?
     private var isRestoringPosition = false
     private var didLoadSavedPosition = false
     private var savedPositionToRestore: Double?
@@ -53,11 +55,19 @@ final class PlaybackModel: ObservableObject {
     private var unreportedPlayTime: Duration = .zero
     private var playTimeMedia: PlaybackMedia?
     static let playTimeReportInterval: Duration = .seconds(300)
+    /// The slider and spoken line share a clock. Persistence keeps its own slower interval.
+    static let displayInterval: TimeInterval = 0.1
 
     @Published private(set) var media: PlaybackMedia?
     @Published private(set) var player: AVPlayer
     @Published private(set) var mediaState: MediaState = .idle
-    @Published var positionFraction: Double = 0
+    /// During a drag this is the requested time. Otherwise it follows the
+    /// player, including while the duration needed by the slider is unknown.
+    @Published private(set) var displaySeconds: TimeInterval = 0
+    var positionFraction: Double {
+        get { duration > 0 ? min(displaySeconds / duration, 1) : 0 }
+        set { displaySeconds = min(max(newValue, 0), 1) * duration }
+    }
     @Published private(set) var duration: Double = 0
     @Published private(set) var timeControlStatus: AVPlayer.TimeControlStatus
     @Published private(set) var isSeeking = false
@@ -157,7 +167,7 @@ final class PlaybackModel: ObservableObject {
         audioError = nil
         seekError = nil
         didFinishEpisode = false
-        positionFraction = 0
+        displaySeconds = 0
         duration = 0
 
         rebuildPlayerIfNeeded()
@@ -222,6 +232,14 @@ final class PlaybackModel: ObservableObject {
         prepare(media, resumeFromSavedPosition: true, positionOverride: recoveryPosition)
     }
 
+    func pauseForCaption(of video: PlaybackMedia) -> TranscriptFrame? {
+        guard let media, media.id == video.id, media.supportsCaptions, mediaState == .ready,
+              !isSeeking, !isRestoringPosition, !didFinishEpisode else { return nil }
+        // Pause before sampling. The last slider tick can lag behind the visible frame.
+        pause()
+        return media.captionFrame(at: transport.currentTime.seconds, duration: duration)
+    }
+
     func pause() {
         intendsToPlay = false
         cancelPositionRequest()
@@ -257,6 +275,7 @@ final class PlaybackModel: ObservableObject {
             intendsToPlay = status != .paused
         }
         _ = beginPositionRequest(seeking: true, restoring: false)
+        isDraggingPosition = true
         mediaState = .ready
         // This is a temporary transport pause. Keep both playback intent and
         // the audio session active until the seek finishes or a command cancels it.
@@ -264,16 +283,55 @@ final class PlaybackModel: ObservableObject {
         receiveTimeControlStatus(transport.timeControlStatus)
     }
 
+    func updateSeeking(to fraction: Double) {
+        guard isDraggingPosition, let request = positionRequest, fraction.isFinite, duration > 0 else { return }
+        positionFraction = fraction
+        guard media?.isAudio == false else { return }
+        // Preview the last frame without visiting the end until the user releases.
+        let lastFrame = max(0, duration - 1.0 / 600)
+        scrub(to: min(displaySeconds, lastFrame), request: request)
+    }
+
     func endSeeking() {
-        guard isSeeking, let currentRequest = positionRequest else { return }
-        guard duration.isFinite, duration > 0, positionFraction.isFinite else {
-            finishPositionRequest(currentRequest, finished: true)
+        guard isDraggingPosition, let request = positionRequest else { return }
+        isDraggingPosition = false
+        guard duration.isFinite, duration > 0, displaySeconds.isFinite else {
+            cancelPositionRequest()
+            if intendsToPlay { resumeTransport() }
             return
         }
-        let request = beginPositionRequest(seeking: true, restoring: false)
-        let seconds = min(max(positionFraction, 0), 1) * duration
-        ensureEndObservation()
-        seek(to: seconds, request: request)
+        scrub(to: min(displaySeconds, duration), request: request)
+    }
+
+    /// The thumb follows input immediately. AVPlayer works on one seek at a
+    /// time and skips intermediate targets if the user moves faster than decoding.
+    private func scrub(to seconds: Double, request: UUID) {
+        let target = CMTime(seconds: seconds, preferredTimescale: 600)
+        if target == scrubTarget, positionTask == nil {
+            // The exact preview already landed. Reuse it on release.
+            if !isDraggingPosition { finishPositionRequest(request, finished: true) }
+            return
+        }
+        scrubTarget = target
+        guard positionTask == nil else { return }
+        // A stop or replacement during preview must not save a transient frame.
+        hasResolvedPosition = false
+        positionTask = Task { [weak self, transport] in
+            while !Task.isCancelled, self?.positionRequest == request, let target = self?.scrubTarget {
+                if self?.isDraggingPosition == false { self?.ensureEndObservation() }
+                let finished = await transport.seek(to: target, precise: true)
+                guard !Task.isCancelled, let self, self.positionRequest == request else { return }
+                guard self.scrubTarget == target else { continue }
+                self.positionTask = nil
+                if !self.isDraggingPosition {
+                    self.finishPositionRequest(request, finished: finished)
+                } else if !finished {
+                    // A missed preview is retryable, including at the same position.
+                    self.scrubTarget = nil
+                }
+                return
+            }
+        }
     }
 
     func stop() {
@@ -285,7 +343,7 @@ final class PlaybackModel: ObservableObject {
         transport.replaceCurrentItem(with: nil)
         media = nil
         duration = 0
-        positionFraction = 0
+        displaySeconds = 0
         hasResolvedPosition = false
         lastKnownPosition = nil
         recoveryPosition = nil
@@ -351,6 +409,8 @@ final class PlaybackModel: ObservableObject {
         positionRequest = request
         positionTask?.cancel()
         positionTask = nil
+        scrubTarget = nil
+        isDraggingPosition = false
         isSeeking = seeking
         isRestoringPosition = restoring
         didLoadSavedPosition = false
@@ -364,15 +424,26 @@ final class PlaybackModel: ObservableObject {
 
     private func cancelPositionRequest() {
         if positionRequest != nil { invalidateEndObservation() }
+        let wasSeeking = isSeeking
         positionRequest = nil
         positionTask?.cancel()
         positionTask = nil
+        scrubTarget = nil
+        isDraggingPosition = false
         isSeeking = false
         isRestoringPosition = false
         didLoadSavedPosition = false
         savedPositionToRestore = nil
         transport.cancelPendingSeeks()
+        if wasSeeking { realignPositionDisplay() }
         ensureEndObservation()
+    }
+
+    private func realignPositionDisplay() {
+        guard itemIsReady else { return }
+        let actual = transport.currentTime.seconds
+        let seconds = actual.isFinite && actual >= 0 ? actual : lastKnownPosition ?? 0
+        displaySeconds = duration > 0 ? min(seconds, duration) : seconds
     }
 
     private func finishPositionRequest(_ request: UUID, finished: Bool) {
@@ -380,6 +451,7 @@ final class PlaybackModel: ObservableObject {
         let wasRestoring = isRestoringPosition
         positionTask = nil
         positionRequest = nil
+        scrubTarget = nil
         isSeeking = false
         isRestoringPosition = false
         didLoadSavedPosition = false
@@ -391,6 +463,7 @@ final class PlaybackModel: ObservableObject {
         ensureEndObservation()
         guard finished else {
             intendsToPlay = false
+            if !wasRestoring { realignPositionDisplay() }
             seekError = wasRestoring
                 ? "The saved playback position could not be restored. Retry playback, or tap Play to continue."
                 : "The seek was interrupted. Try seeking again, or retry playback."
@@ -433,13 +506,18 @@ final class PlaybackModel: ObservableObject {
         guard generation == request else { return }
         retainItemObservation(consume(transport.durationValues(of: item)) { [weak self] seconds in
             guard let self, self.generation == request, !self.didFinishEpisode else { return }
+            let fraction = self.positionFraction
+            let wasDragging = self.isDraggingPosition && self.duration > 0
             self.duration = seconds.isFinite && seconds > 0 ? seconds : 0
-            if let position = self.lastKnownPosition, !self.isSeeking {
+            if wasDragging, self.duration > 0 {
+                // A refined duration changes the time under a stationary thumb.
+                self.updateSeeking(to: fraction)
+            } else if let position = self.lastKnownPosition, !self.isSeeking {
                 _ = self.recordPosition(position)
             }
         }, request: request)
         guard generation == request else { return }
-        retainItemObservation(consume(transport.timeValues(every: 0.5)) { [weak self, weak item] _ in
+        retainItemObservation(consume(transport.timeValues(every: Self.displayInterval)) { [weak self, weak item] _ in
             guard let self, let item, self.transport.currentItem === item,
                   self.generation == request, !self.isSeeking, !self.isRestoringPosition,
                   self.itemIsReady, self.hasResolvedPosition, !self.didFinishEpisode else { return }
@@ -485,8 +563,8 @@ final class PlaybackModel: ObservableObject {
     private func recordPosition(_ seconds: Double, updateDisplay: Bool = true) -> Bool {
         guard seconds.isFinite, seconds >= 0 else { return false }
         lastKnownPosition = seconds
-        if updateDisplay, duration > 0 {
-            positionFraction = min(max(seconds / duration, 0), 1)
+        if updateDisplay {
+            displaySeconds = duration > 0 ? min(seconds, duration) : seconds
         }
         return true
     }
@@ -561,8 +639,8 @@ final class PlaybackModel: ObservableObject {
         cancelPositionRequest()
         clearItemObservations()
         recoveryPosition = position
-        if let position, duration > 0 {
-            positionFraction = min(max(position / duration, 0), 1)
+        if let position {
+            displaySeconds = duration > 0 ? min(position, duration) : position
         }
         needsAudioSessionActivation = true
         rebuildPlayerIfNeeded(force: true)
@@ -635,7 +713,7 @@ final class PlaybackModel: ObservableObject {
         let transport = transport
         positionTask = Task { [weak self, transport] in
             guard !Task.isCancelled else { return }
-            let finished = await transport.seek(to: CMTime(seconds: seconds, preferredTimescale: 600))
+            let finished = await transport.seek(to: CMTime(seconds: seconds, preferredTimescale: 600), precise: false)
             guard !Task.isCancelled else { return }
             self?.finishPositionRequest(request, finished: finished)
         }

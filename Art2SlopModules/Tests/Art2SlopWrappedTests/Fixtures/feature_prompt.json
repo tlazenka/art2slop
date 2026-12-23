@@ -29,33 +29,19 @@
       "expected":{"feature_prompt":[]}
     },
     {
-      "name":"The third tap completes the rule",
+      "name":"The third tap no longer opens button setup",
       "start":null, "end":{"at":"2026-01-02 09:04:00","offset":0},
       "fallback_offset":0, "today":"2026-01-02", "limit":1,
-      "expected":{"feature_prompt":[{
-        "id":"bluetooth_button",
-        "title":"Connect a Bluetooth button",
-        "message":"Use a physical button to play or pause without reaching for the screen.",
-        "note":"This demo uses a simulated Flic button. No Bluetooth hardware is needed.",
-        "reason":"This tip appears after 2 app launches and 3 taps on Play/Pause.",
-        "activity":"On this device · 2 launches · 3 taps"
-      }]}
+      "expected":{"feature_prompt":[]}
     },
     {
-      "name":"Above both thresholds and only a different tip has appeared",
+      "name":"Additional launches and taps do not open button setup",
       "start":null, "end":{"at":"2026-01-03 09:01:00","offset":0},
       "fallback_offset":0, "today":"2026-01-03", "limit":1,
-      "expected":{"feature_prompt":[{
-        "id":"bluetooth_button",
-        "title":"Connect a Bluetooth button",
-        "message":"Use a physical button to play or pause without reaching for the screen.",
-        "note":"This demo uses a simulated Flic button. No Bluetooth hardware is needed.",
-        "reason":"This tip appears after 2 app launches and 3 taps on Play/Pause.",
-        "activity":"On this device · 3 launches · 4 taps"
-      }]}
+      "expected":{"feature_prompt":[]}
     },
     {
-      "name":"A later launch and tap do not repeat the tip",
+      "name":"A legacy button impression does not change eligibility",
       "start":null, "end":null,
       "fallback_offset":0, "today":"2026-01-04", "limit":1,
       "expected":{"feature_prompt":[]}

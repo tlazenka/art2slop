@@ -5,17 +5,37 @@ import XCTest
 
 final class TelevisionImportCoordinatorTests: XCTestCase {
     @MainActor
+    func testProgressOnlyCoversTheCurrentBatchAndClearsBeforeAnEmptyInboxCheck() async {
+        let importer = ControlledTelevisionImporter(expectedOperationCount: 2)
+        defer { importer.finishPendingWork() }
+        let coordinator = TelevisionImportCoordinator(importer: importer)
+        let files = ["One.mp4", "Two.m4a"].map { URL(fileURLWithPath: "/import-fixtures/" + $0) }
+        let work = coordinator.importFiles(files)
+        coordinator.processSharedFiles(showResult: false)
+        guard await waitUntil({ coordinator.progress == .init(current: 1, total: 2) }) else { return }
+        XCTAssertTrue(importer.complete(at: 0, with: TelevisionImportReport(imported: ["One.mp4", "Two.m4a"])))
+        guard await waitUntil({ importer.operations.count == 2 }) else { return }
+        XCTAssertTrue(coordinator.isImporting)
+        XCTAssertNil(coordinator.progress)
+        XCTAssertTrue(importer.complete(at: 1, with: TelevisionImportReport()))
+        await work.value
+        XCTAssertNil(coordinator.progress)
+        XCTAssertFalse(coordinator.isImporting)
+    }
+
+    @MainActor
     func testCancellationBeforePublicationDoesNotPresentAnEmptyResult() async {
         let importer = ControlledTelevisionImporter(expectedOperationCount: 1)
         defer { importer.finishPendingWork() }
         let coordinator = TelevisionImportCoordinator(importer: importer)
         let work = coordinator.importFiles([URL(fileURLWithPath: "/import-fixtures/Show-S01E01.mp4")])
-        guard await waitUntil({ importer.operations.count == 1 }) else { return }
+        guard await waitUntil({ coordinator.progress == .init(current: 1, total: 1) }) else { return }
         work.cancel()
         XCTAssertTrue(importer.complete(at: 0, with: TelevisionImportReport()))
         await work.value
 
         XCTAssertNil(coordinator.report)
+        XCTAssertNil(coordinator.progress)
         XCTAssertEqual(coordinator.libraryRevision, 0)
         XCTAssertFalse(coordinator.isImporting)
     }
@@ -321,11 +341,12 @@ private final class ControlledTelevisionImporter: TelevisionImporting {
 
     init(expectedOperationCount: Int) { self.expectedOperationCount = expectedOperationCount }
 
-    func importFiles(_ urls: [URL]) async -> TelevisionImportReport {
-        await perform(.files(urls))
+    func importFiles(_ urls: [URL], progress: TelevisionImportProgress.Update) async -> TelevisionImportReport {
+        progress(.init(current: 1, total: urls.count))
+        return await perform(.files(urls))
     }
 
-    func processSharedFiles() async -> TelevisionImportReport {
+    func processSharedFiles(progress: TelevisionImportProgress.Update) async -> TelevisionImportReport {
         await perform(.shared)
     }
 

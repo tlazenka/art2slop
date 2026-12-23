@@ -95,6 +95,7 @@ public enum NamedQuery: String, CaseIterable, Sendable {
     case analyticsAudit = "analytics_audit"
     case analyticsEventsExport = "analytics_events_export"
     case analyticsPrepare = "analytics_prepare"
+    case captionPassage = "caption_passage"
     case cloudMedia = "cloud_media"
     case installation = "installation"
     case lastAction = "last_action"
@@ -141,6 +142,7 @@ public enum NamedQuery: String, CaseIterable, Sendable {
         case .analyticsAudit: return []
         case .analyticsEventsExport: return ["end_us", "start_us"]
         case .analyticsPrepare: return ["event_timestamp"]
+        case .captionPassage: return ["relative_path", "time_ms"]
         case .cloudMedia: return ["media_id"]
         case .installation: return []
         case .lastAction: return []

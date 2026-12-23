@@ -20,8 +20,12 @@ struct PlaybackVolumeSlider: View {
                 set: { settings.setVolume($0) }
             ),
             in: 0...1,
+            label: { Text("Playback volume") },
+            minimumValueLabel: { Image(systemName: "speaker.fill") },
+            maximumValueLabel: { Image(systemName: "speaker.wave.3.fill") },
             onEditingChanged: onEditingChanged
         )
+        .labelsHidden()
         .accessibilityLabel("Playback volume")
     }
 }

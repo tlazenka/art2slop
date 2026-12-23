@@ -5,6 +5,7 @@ import Foundation
 @MainActor
 final class TelevisionImportCoordinator: ObservableObject {
     @Published private(set) var isImporting = false
+    @Published private(set) var progress: TelevisionImportProgress?
     @Published private(set) var report: TelevisionImportReport?
     @Published private(set) var libraryRevision: UInt64 = 0
 
@@ -84,20 +85,30 @@ final class TelevisionImportCoordinator: ObservableObject {
                 isImporting = true
             }
             let request = requests.removeFirst()
+            // File copies stay synchronous on the importer actor. Keep only the
+            // latest position if a batch advances faster than the UI.
+            let (updates, sender) = AsyncStream<TelevisionImportProgress>.makeStream(bufferingPolicy: .bufferingNewest(1))
+            let observe = Task {
+                for await position in updates { progress = position }
+            }
+            let update: TelevisionImportProgress.Update = { sender.yield($0) }
             let result: TelevisionImportReport
             let shouldShowEmpty: Bool
             switch request {
             case let .files(urls):
                 shouldShowEmpty = true
-                result = await importer.importFiles(urls)
+                result = await importer.importFiles(urls, progress: update)
             case .shared:
                 // Requests arriving during this await may queue one follow-up
                 // pass, so a newly published share is not lost to coalescing.
                 sharedRequestQueued = false
                 shouldShowEmpty = showSharedResult
                 showSharedResult = false
-                result = await importer.processSharedFiles()
+                result = await importer.processSharedFiles(progress: update)
             }
+            sender.finish()
+            await observe.value
+            progress = nil
             combined.imported += result.imported
             combined.skipped += result.skipped
             combined.failures += result.failures

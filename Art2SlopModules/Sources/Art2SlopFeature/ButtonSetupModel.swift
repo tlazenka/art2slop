@@ -16,8 +16,7 @@ enum ButtonSetupState {
     case connected(button: FlicButton)
 }
 
-/// Each sheet has its own machine. The mock is shared with Settings and
-/// playback, and only the choosing step owns a pending scan.
+/// Only the choosing step owns a pending scan.
 @MainActor
 @Observable
 @StateMachineModel(ButtonSetupState.self)
@@ -38,7 +37,7 @@ final class ButtonSetupModel {
             machine.state = .connected(consume authority, button: button)
         case .scanning:
             guard let authority = machine.authorizeFailedFromIntroduction(using: witness) else { return }
-            machine.state = .failed(consume authority, message: "Another scan is in progress. Finish it before trying again.")
+            machine.state = .failed(consume authority, message: "Another Puck scan is in progress. Finish it before trying again.")
         case .initializing, .error:
             guard let authority = machine.authorizeChoosing(using: witness) else { return }
             simulation.startScan()
@@ -55,7 +54,7 @@ final class ButtonSetupModel {
         guard simulation.state == .ready(candidate) else {
             guard let failure = machine.authorizeFailedFromChoosing(using: witness) else { return }
             simulation.cancelScan()
-            machine.state = .failed(consume failure, message: "The scan ended before the button could connect.")
+            machine.state = .failed(consume failure, message: "The scan ended before Puck could connect.")
             return
         }
         machine.state = .connected(consume authority)

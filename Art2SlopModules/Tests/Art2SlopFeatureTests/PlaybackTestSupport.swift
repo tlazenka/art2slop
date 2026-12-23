@@ -51,6 +51,7 @@ final class TestPlaybackPlayer: PlaybackPlayer {
 
     struct SeekRequest {
         let time: CMTime
+        let precise: Bool
         let item: AVPlayerItem?
         let player: AVPlayer
         var completion: CheckedContinuation<Bool, Never>?
@@ -210,12 +211,12 @@ final class TestPlaybackPlayer: PlaybackPlayer {
         // when cancellation occurred. Tests choose the completion order/result.
     }
 
-    func seek(to time: CMTime) async -> Bool {
+    func seek(to time: CMTime, precise: Bool) async -> Bool {
         guard !Task.isCancelled, !isFinishing else { return false }
         let index = seeks.count
         defer { seeks[index].hasReturned = true }
         let finished = await withCheckedContinuation { continuation in
-            seeks.append(SeekRequest(time: time, item: currentItem, player: player, completion: continuation))
+            seeks.append(SeekRequest(time: time, precise: precise, item: currentItem, player: player, completion: continuation))
         }
         return finished && !Task.isCancelled
     }

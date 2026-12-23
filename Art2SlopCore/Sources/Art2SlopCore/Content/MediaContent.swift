@@ -393,6 +393,33 @@ extension TelevisionStore {
 
 // MARK: Search in transcripts
 
+/// The same two lines of context on either side as a transcript search hit.
+public struct CaptionPassage: Equatable, Sendable {
+    public let line: String
+    public let precedingLines: [String]
+    public let followingLines: [String]
+}
+
+extension TelevisionStore {
+    public func captionPassage(at relativePath: String, milliseconds: Int64) throws -> CaptionPassage? {
+        guard milliseconds >= 0 else { return nil }
+        let rows = try fetch(.captionPassage, [
+            "relative_path": .text(relativePath), "time_ms": .integer(milliseconds),
+        ])
+        var before: [String] = [], after: [String] = []
+        var line: String?
+        for index in rows.rows.indices {
+            let row = rows.row(index)
+            guard let distance = row["distance"].int64, let text = row["text"].string else { continue }
+            if distance < 0 { before.append(text) }
+            else if distance > 0 { after.append(text) }
+            else { line = text }
+        }
+        guard let line else { return nil }
+        return CaptionPassage(line: line, precedingLines: before, followingLines: after)
+    }
+}
+
 /// A row of queries/transcript_matches.sql: an item's best line for a search.
 public struct TranscriptMatch: Equatable, Sendable, Identifiable {
     public let mediaID: String

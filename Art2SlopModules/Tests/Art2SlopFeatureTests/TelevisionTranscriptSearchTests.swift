@@ -52,8 +52,93 @@ final class TelevisionTranscriptSearchTests: XCTestCase {
         )
     }
 
+    func testPlaybackAndScrubbingSelectTheEditorsLineInBothDirections() async throws {
+        let content = try await makeContent()
+        let loaded = try await content.store.playbackTranscript(at: Self.episodeName)
+        let timeline = try XCTUnwrap(loaded)
+        let url = Self.documents.appendingPathComponent(Self.episodeName)
+        let video = PlaybackMedia.episode(try XCTUnwrap(TelevisionEpisode(at: url)))
+
+        let times: [TimeInterval] = [0, 1, 2, 31.5, 31.501, 59, 61, 62.125, 63, 76.5, 76.501, 90, 91.125, 99, 62, 0]
+        for time in times {
+            let frame = try XCTUnwrap(video.captionFrame(at: time))
+            let passage = try await frame.transcript(in: content)
+            XCTAssertEqual(timeline.line(at: time), passage?.selectedText, "At \(time) seconds")
+        }
+        XCTAssertEqual(timeline.line(at: 31.5), "Morning in the city.")
+        XCTAssertEqual(timeline.line(at: 31.501), "I need a coffee before the rain starts.")
+        XCTAssertEqual(timeline.line(at: 90), "Rain again.")
+        for time in [-1.0, .nan, .infinity, .greatestFiniteMagnitude] {
+            XCTAssertNil(timeline.line(at: time))
+        }
+    }
+
+    func testOverlappingAndOutOfOrderLinesFollowCaptionPassageOrdering() async throws {
+        let content = try await makeContent()
+        try await transcribe(content, Self.episodeName, [
+            (10_000, "Later"), (500, "First"), (1_000, "Overlap"), (1_000, "Duplicate"),
+        ])
+        let loaded = try await content.store.playbackTranscript(at: Self.episodeName)
+        let timeline = try XCTUnwrap(loaded)
+        for ms: Int64 in [0, 500, 999, 1_000, 1_500, 3_000, 6_500, 6_501, 10_000, 20_000] {
+            let passage = try await content.store.captionPassage(at: Self.episodeName, milliseconds: ms)
+            XCTAssertEqual(timeline.line(at: Double(ms) / 1_000), passage?.line, "At \(ms) ms")
+        }
+        XCTAssertEqual(timeline.line(at: 1.5), "Overlap")
+    }
+
+    func testLiveTranscriptLoadsOnlyForTheRequestedPresentFile() async throws {
+        let content = try await makeContent()
+        let audio = try await content.store.playbackTranscript(at: "Rain.m4a")
+        XCTAssertEqual(audio?.line(at: 2), "Rain.")
+        let unknown = try await content.store.playbackTranscript(at: "New.mov")
+        XCTAssertNil(unknown)
+        try await content.mirror([])
+        let removed = try await content.store.playbackTranscript(at: Self.episodeName)
+        XCTAssertNil(removed)
+        XCTAssertNil(PlaybackTranscript(segments: []).line(at: 0))
+    }
+
+    func testCaptionFromOrdinaryPlaybackUsesTheFrozenTimeAndOnlyThisFilesWords() async throws {
+        let content = try await makeContent()
+        let episodeURL = Self.documents.appendingPathComponent(Self.episodeName)
+        let video = PlaybackMedia.episode(try XCTUnwrap(TelevisionEpisode(at: episodeURL)))
+        let frame = try XCTUnwrap(video.captionFrame(at: 62.125))
+        XCTAssertEqual(frame.seconds, 62.125)
+        let text = try await frame.transcript(in: content)
+        XCTAssertEqual(text?.selectedText, "I need a coffee before the rain starts.")
+        XCTAssertEqual(text?.text, "Morning in the city.\nI need a coffee before the rain starts.\nRain again.")
+
+        let file = try XCTUnwrap(TelevisionMediaFile(at: Self.documents.appendingPathComponent("Elsewhere.mp4")))
+        let other = try XCTUnwrap(PlaybackMedia.file(file).captionFrame(at: 0))
+        XCTAssertEqual(other.url, file.localUrl)
+        let otherText = try await other.transcript(in: content)
+        XCTAssertEqual(otherText?.selectedText, "Rain somewhere else.")
+        let unknown = try XCTUnwrap(TelevisionMediaFile(at: Self.documents.appendingPathComponent("New.mov")))
+        let empty = try XCTUnwrap(PlaybackMedia.file(unknown).captionFrame(at: 0))
+        let missing = try await empty.transcript(in: content)
+        XCTAssertNil(missing)
+    }
+
+    func testCaptionRejectsAudioUnsupportedMediaAndInvalidTimes() throws {
+        let audio = try XCTUnwrap(TelevisionMediaFile(at: Self.documents.appendingPathComponent("Rain.m4a")))
+        XCTAssertNil(PlaybackMedia.file(audio).captionFrame(at: 0))
+        var video = try XCTUnwrap(TelevisionEpisode(at: Self.documents.appendingPathComponent(Self.episodeName)))
+        video.probe.duration = 10
+        XCTAssertEqual(PlaybackMedia.episode(video).captionFrame(at: 10)?.seconds, 9.999)
+        for time in [-1.0, .nan, .infinity, .greatestFiniteMagnitude] {
+            XCTAssertNil(PlaybackMedia.episode(video).captionFrame(at: time))
+        }
+        video.probe.hasVideo = false
+        XCTAssertFalse(PlaybackMedia.episode(video).supportsCaptions)
+        video.probe.hasVideo = true
+        video.probe.status = .unsupported
+        XCTAssertFalse(PlaybackMedia.episode(video).supportsCaptions)
+    }
+
     func testSaidInGivesTheLineAndPlaysFromJustBeforeIt() async throws {
-        let service = TelevisionSearchService(transcripts: try await makeContent())
+        let content = try await makeContent()
+        let service = TelevisionSearchService(transcripts: content)
 
         let result = try await service.search(.init(query: "COFFEE", local: [episode, try rain]), analytics: nil)
 
@@ -63,10 +148,18 @@ final class TelevisionTranscriptSearchTests: XCTestCase {
         XCTAssertEqual(match.line, "I need a coffee before the rain starts.")
         XCTAssertEqual(match.start, 61)
         let video = try XCTUnwrap(TelevisionEpisode(at: Self.documents.appendingPathComponent(Self.episodeName)))
-        let frame = try XCTUnwrap(match.frame(for: .episode(video)))
-        XCTAssertEqual(frame.transcript.text, "Morning in the city.\nI need a coffee before the rain starts.\nRain again.")
-        XCTAssertEqual(frame.transcript.selectedText, match.line)
-        XCTAssertEqual(frame.seconds, match.start)
+        let media = PlaybackMedia.episode(video)
+        let frame = try XCTUnwrap(media.captionFrame(at: match.playbackStart))
+        let passage = try await frame.transcript(in: content)
+        XCTAssertEqual(passage?.text, "Morning in the city.\nI need a coffee before the rain starts.\nRain again.")
+        XCTAssertEqual(passage?.selectedText, match.line)
+        XCTAssertEqual(frame.seconds, 59)
+        for (time, expected) in [(91.125, "Rain again."), (1.25, "Morning in the city.")] {
+            let current = try XCTUnwrap(media.captionFrame(at: time))
+            let nearby = try await current.transcript(in: content)
+            XCTAssertEqual(nearby?.selectedText, expected)
+            XCTAssertEqual(current.seconds, time)
+        }
         XCTAssertEqual(match.playbackStart, 59)
         XCTAssertEqual(match.when, "At 1:01")
         XCTAssertNil(match.title, "An episode without a written title shows its series and code")

@@ -19,8 +19,7 @@ struct SettingsView: View {
         ) {
             Form {
                 account
-                HStack {
-                    Text("Volume blaster")
+                LabeledContent("Volume blaster") {
                     PlaybackVolumeSlider(settings: appManager.volumeSettings)
                 }
                 Section {
@@ -44,27 +43,28 @@ struct SettingsView: View {
                     Text("Offline, transcription runs on this device. With server sync on, the app checks for a matching transcript first and shares new transcripts with other users who have the same file. Video and audio stay on your device.")
                 }
                 Section {
-                    Text(flicManager.flicButtonState.description)
                     if flicManager.flicButtonState.isScanning {
+                        ProgressView(flicManager.flicButtonState.description)
                         if flicManager.isSimulated {
-                            Button("Discover mock button", action: flicManager.completeMockScan)
+                            Button("Discover mock Puck", action: flicManager.completeMockScan)
                         }
-                        Button("Cancel scan", action: flicManager.cancelScan)
+                        Button("Cancel Puck scan", action: flicManager.cancelScan)
                     } else {
+                        Text(flicManager.flicButtonState.description)
                         if flicManager.isSimulated && !flicManager.flicButtonState.isReady {
-                            Button("Set up Bluetooth button") { isSettingUpButton = true }
+                            Button("Set up Puck") { isSettingUpButton = true }
                         }
-                        Button(flicManager.isSimulated ? "Start mock scan" : "Scan for Flic", action: flicManager.startScan)
+                        Button(flicManager.isSimulated ? "Start mock Puck scan" : "Scan for Puck", action: flicManager.startScan)
                     }
                     if flicManager.isSimulated && flicManager.flicButtonState.isReady {
-                        Button("Simulate single click", action: flicManager.simulateClick)
-                        Button("Disconnect mock button", action: flicManager.disconnectMockButton)
+                        Button("Simulate a Puck click", action: flicManager.simulateClick)
+                        Button("Disconnect mock Puck", action: flicManager.disconnectMockButton)
                     }
                 } header: {
-                    Text(flicManager.isSimulated ? "Flic (Mock)" : "Flic Status")
+                    Text(flicManager.isSimulated ? "Puck (Mock)" : "Puck Status")
                 } footer: {
                     if flicManager.isSimulated {
-                        Text("No Bluetooth hardware is used. A simulated single click requests replay, just like the original Flic button.")
+                        Text("This Puck is simulated. No hardware is needed.")
                     }
                 }
             }
@@ -109,6 +109,10 @@ struct SettingsView: View {
         let cloud = appManager.cloud
         return Section {
             LabeledContent("Server", value: cloud.status)
+            if let problem = cloud.problem {
+                Text(verbatim: problem).foregroundStyle(.secondary)
+                Button("Dismiss server message") { cloud.problem = nil }
+            }
             if let username = cloud.user.username {
                 LabeledContent("Username", value: username)
             } else {
@@ -117,11 +121,8 @@ struct SettingsView: View {
             if !cloud.user.follows.isEmpty {
                 DisclosureGroup("Following (\(cloud.user.follows.count))") {
                     ForEach(cloud.user.follows, id: \.self) { name in
-                        HStack {
-                            Text(name)
-                            Spacer()
+                        LabeledContent(name) {
                             FollowShowButton(appManager: appManager, seriesName: name)
-                                .buttonStyle(.bordered)
                         }
                     }
                 }
@@ -154,41 +155,37 @@ private struct SignOutSheet: View {
     let onConfirm: () -> Void
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(prompt?.title ?? "Sign out on this device?")
-                    .font(.title2.bold())
-                    .accessibilityAddTraits(.isHeader)
-                Text(prompt?.message ?? "This permanently clears your local profile, follows, playback history and searches.")
-                Text("You’ll start offline with a new profile and default settings. Your videos and audio will stay in the library. Synced data stays on the server.")
-                Text("The app will rebuild the library index and transcripts from your files.")
-                    .font(.footnote).foregroundStyle(.secondary)
-                if cloud.isUploading {
-                    Label {
-                        Text("Uploads to the server will stop.")
-                    } icon: {
-                        ScalaSyncIcon(isEnabled: false)
+        NavigationStack {
+            Form {
+                Section {
+                    Text(prompt?.message ?? "This permanently clears your local profile, follows, playback history and searches.")
+                    Text("You’ll start offline with a new profile and default settings. Your videos and audio will stay in the library. Synced data stays on the server.")
+                    Text("The app will rebuild the library index and transcripts from your files.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    if cloud.isUploading {
+                        Label {
+                            Text("Uploads to the server will stop.")
+                        } icon: {
+                            ScalaSyncIcon(isEnabled: false)
+                        }
+                    }
+                    if cloud.hasCredential && !cloud.isEnabled {
+                        Text("Offline sign-out removes this device’s token locally. It cannot revoke the token on the server.")
+                            .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
-                if cloud.hasCredential && !cloud.isEnabled {
-                    Text("Offline sign-out removes this device’s token locally. It cannot revoke the token on the server.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
                 if let prompt { FeaturePromptReason(prompt: prompt) }
-            }
-            .padding(24)
-        }
-        .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 8) {
-                Button(role: .destructive, action: onConfirm) {
-                    Text("Sign out and clear local data").frame(maxWidth: .infinity)
+                Section {
+                    Button("Sign out and clear local data", role: .destructive, action: onConfirm)
                 }
-                .buttonStyle(.borderedProminent)
-                Button("Cancel", role: .cancel) { dismiss() }
             }
-            .controlSize(.large)
-            .padding(.horizontal, 24)
-            .padding(.vertical, 8)
+            .navigationTitle(prompt?.title ?? "Sign out on this device?")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", role: .cancel) { dismiss() }
+                }
+            }
         }
     }
 }

@@ -333,6 +333,33 @@ import Testing
         #expect(try await store.transcriptWords(completing: SearchQuery("thun ")).isEmpty, "No word being typed")
     }
 
+    @Test func captionsUseOnlyTheSelectedVideosCompletedTranscript() async throws {
+        let store = try TelevisionStore()
+        let playable = MediaRecord.Probe.playable(durationMilliseconds: 60_000, hasVideo: true, hasAudio: true)
+        let movie = record("A.mp4", probe: playable)
+        let other = record("B.mp4", probe: playable)
+        try await store.reconcileLibrary([movie, other], at: now)
+        let id = try #require(try await store.mediaID(at: movie.relativePath))
+        #expect(try await store.captionPassage(at: movie.relativePath, milliseconds: 0) == nil)
+        let segments = ["First", "One", "Two", "Echo", "Echo", "Five", "Last"].enumerated().map { index, text in
+            let start = Int64(index + 1) * 1_000
+            return TranscriptSegment(startMilliseconds: start, endMilliseconds: start + 500, text: text)
+        }
+        try await store.saveTranscript(mediaID: id, locale: "en-US", engine: .speechAnalyzer, segments: segments, at: now)
+        let hit = try #require(try await store.captionPassage(at: movie.relativePath, milliseconds: 4_200))
+        #expect(hit.line == "Echo")
+        #expect(hit.precedingLines == ["One", "Two"])
+        #expect(hit.followingLines == ["Echo", "Five"])
+        #expect(try await store.captionPassage(at: movie.relativePath, milliseconds: 0)?.line == "First")
+        #expect(try await store.captionPassage(at: movie.relativePath, milliseconds: 1_750)?.line == "First")
+        #expect(try await store.captionPassage(at: movie.relativePath, milliseconds: 1_751)?.line == "One")
+        #expect(try await store.captionPassage(at: movie.relativePath, milliseconds: 59_000)?.line == "Last")
+        #expect(try await store.captionPassage(at: movie.relativePath, milliseconds: -1) == nil)
+        #expect(try await store.captionPassage(at: other.relativePath, milliseconds: 4_200) == nil)
+        try await store.reconcileLibrary([other], at: now.addingTimeInterval(1))
+        #expect(try await store.captionPassage(at: movie.relativePath, milliseconds: 4_200) == nil)
+    }
+
     @Test func transcriptContextFollowsTheWinningOrdinalWithinEachFile() async throws {
         let store = try TelevisionStore()
         let playable = MediaRecord.Probe.playable(durationMilliseconds: 60_000, hasVideo: true, hasAudio: true)

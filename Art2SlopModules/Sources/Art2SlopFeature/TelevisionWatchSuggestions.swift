@@ -376,18 +376,17 @@ struct TelevisionWatchSuggestionsSection: View {
     }
 
     private func row(_ suggestion: TelevisionWatchSuggestion) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon(for: suggestion.reason))
-                .frame(width: 28)
-                .foregroundColor(.secondary)
-                .accessibilityHidden(true)
+        Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text(suggestion.title).bold().lineLimit(2).multilineTextAlignment(.leading)
                 Text(suggestion.detail).font(.subheadline).lineLimit(1)
                 Text(suggestion.label).font(.caption).foregroundColor(.secondary)
             }
+        } icon: {
+            Image(systemName: icon(for: suggestion.reason))
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
         }
-        .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
     }
 

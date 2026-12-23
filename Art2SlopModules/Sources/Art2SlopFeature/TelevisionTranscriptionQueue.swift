@@ -33,6 +33,9 @@ actor TelevisionTranscriptionQueue {
     private let exchange: CloudMediaExchange?
     private var running: Task<[Outcome], Never>?
     private var retired = false
+    private var activePath: String?
+    private var observers: [UUID: (path: String, updates: AsyncStream<Bool>.Continuation)] = [:]
+    private var libraryObservers: [UUID: AsyncStream<String?>.Continuation] = [:]
     private let logger = Logger(subsystem: "com.muttniks.art2slop", category: "Transcription")
 
     init(
@@ -50,8 +53,53 @@ actor TelevisionTranscriptionQueue {
     /// The background task may own the drain even when the app is visible.
     func stopForSignOut() async {
         retired = true
+        for observer in observers.values { observer.updates.finish() }
+        observers.removeAll()
+        for updates in libraryObservers.values { updates.finish() }
+        libraryObservers.removeAll()
         running?.cancel()
         _ = await running?.value
+    }
+
+    /// Observe one file even when the background task owns the drain. Queued,
+    /// deferred and summarizing files aren't actively being transcribed.
+    func transcriptionActivity(for path: String) -> AsyncStream<Bool> {
+        let (stream, updates) = AsyncStream<Bool>.makeStream()
+        guard !retired else { updates.finish(); return stream }
+        let id = UUID()
+        updates.onTermination = { [weak self] _ in
+            Task { await self?.removeObserver(id) }
+        }
+        observers[id] = (path, updates)
+        updates.yield(activePath == path)
+        return stream
+    }
+
+    /// The library follows whichever file is active, even if another scene
+    /// or the background processing task started transcription.
+    func activeTranscription() -> AsyncStream<String?> {
+        let (stream, updates) = AsyncStream<String?>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        guard !retired else { updates.finish(); return stream }
+        let id = UUID()
+        updates.onTermination = { [weak self] _ in
+            Task { await self?.removeObserver(id) }
+        }
+        libraryObservers[id] = updates
+        updates.yield(activePath)
+        return stream
+    }
+
+    private func removeObserver(_ id: UUID) {
+        observers[id] = nil
+        libraryObservers[id] = nil
+    }
+
+    private func setTranscribing(_ active: Bool, path: String) {
+        activePath = active ? path : nil
+        for updates in libraryObservers.values { updates.yield(activePath) }
+        for observer in observers.values where observer.path == path {
+            observer.updates.yield(active)
+        }
     }
 
     /// Transcribes until nothing is pending, a file has to wait, or the task
@@ -227,6 +275,8 @@ actor TelevisionTranscriptionQueue {
 
     /// One file, start to finish.
     func transcribe(_ item: PendingTranscription, cached: TelevisionTranscript? = nil) async -> Outcome {
+        setTranscribing(true, path: item.relativePath)
+        defer { setTranscribing(false, path: item.relativePath) }
         let witness: WorkflowWitness
         do {
             witness = try await start(item)

@@ -113,7 +113,11 @@ final class TelevisionFileImporterTests: XCTestCase {
         let validNames = ["Valid Show - S01E04.mp4", "Holiday.mp4"]
         let valid = try validNames.map { try fixture.source($0) }
 
-        let report = await fixture.importer.importFiles(invalid + valid)
+        let (updates, sender) = AsyncStream<TelevisionImportProgress>.makeStream()
+        let report = await fixture.importer.importFiles(invalid + valid) { sender.yield($0) }
+        sender.finish()
+        let progress = await updates.reduce(into: [TelevisionImportProgress]()) { $0.append($1) }
+        XCTAssertEqual(progress, (1...5).map { .init(current: $0, total: 5) })
 
         XCTAssertEqual(report.imported, validNames)
         XCTAssertEqual(report.failures.count, 3)
@@ -369,7 +373,13 @@ final class TelevisionFileImporterTests: XCTestCase {
         try fixture.inbox.stage(data: Data("camera video".utf8), filename: "IMG_0042.MOV", typeIdentifier: "com.apple.quicktime-movie")
         try fixture.inbox.stage(data: Data("memo audio".utf8), filename: "New Recording.m4a", typeIdentifier: "com.apple.m4a-audio")
 
-        let report = await fixture.importer.processSharedFiles()
+        let (updates, sender) = AsyncStream<TelevisionImportProgress>.makeStream()
+        let report = await fixture.importer.processSharedFiles { sender.yield($0) }
+        _ = await fixture.importer.processSharedFiles { sender.yield($0) }
+        sender.finish()
+        let progress = await updates.reduce(into: [TelevisionImportProgress]()) { $0.append($1) }
+        XCTAssertEqual(progress, [.init(current: 1, total: 2), .init(current: 2, total: 2)],
+                       "An empty shared inbox must not flash the activity indicator")
 
         XCTAssertEqual(report.imported.sorted(), ["IMG_0042.MOV", "New Recording.m4a"])
         XCTAssertTrue(report.failures.isEmpty)

@@ -138,11 +138,15 @@ final class TelevisionWrappedStoreTests: XCTestCase {
             episodeLibrary: TestEpisodePlaybackLibrary(), analytics: analytics
         )
         manager.recordLaunch()
-        manager.toggleFollow("First")
-        manager.toggleFollow("First")
+        manager.setFollowing(true, for: "First")
+        manager.setFollowing(true, for: "First")
+        manager.setFollowing(false, for: "First")
+        manager.setFollowing(false, for: "First")
         await manager.flushAnalytics()
         XCTAssertNil(manager.featurePrompt)
-        manager.toggleFollow("Second")
+        let events = try await analytics.read("SELECT event FROM analytics WHERE event IN ('follow_show', 'unfollow_show') ORDER BY id")
+        XCTAssertEqual(events.compactMap { $0["event"].string }, ["follow_show", "unfollow_show"])
+        manager.setFollowing(true, for: "Second")
         await manager.flushAnalytics()
         let prompt = try XCTUnwrap(manager.featurePrompt)
         XCTAssertEqual(prompt.id, "account_username")
@@ -151,7 +155,7 @@ final class TelevisionWrappedStoreTests: XCTestCase {
         manager.featurePromptAppeared(prompt)
         manager.cloud.saveUsername("local.viewer")
         manager.dismissFeaturePrompt()
-        manager.toggleFollow("Third")
+        manager.setFollowing(true, for: "Third")
         await manager.flushAnalytics()
         XCTAssertNil(manager.featurePrompt)
         XCTAssertFalse(manager.cloud.isEnabled)
@@ -162,18 +166,17 @@ final class TelevisionWrappedStoreTests: XCTestCase {
     func testRequestingSignOutAgainAfterCancelKeepsHistoryProfileAndPendingTip() async throws {
         let analytics = try LocalAnalytics(path: ":memory:")
         try await analytics.logTelevisionEvent(.appLaunch)
-        for _ in 0..<3 { try await analytics.logTelevisionEvent(.playPause) }
         let defaults = PlaybackTestDefaults()
         defer { defaults.close() }
         let manager = signOutTestManager(defaults, analytics: analytics)
-        manager.cloud.saveUsername("local.viewer")
-        manager.toggleFollow("Harbor")
+        manager.setFollowing(true, for: "Harbor")
+        manager.setFollowing(true, for: "Orchard")
         let file = playbackTestMediaFile(1)
         manager.playHistory = [.file(file)]
         manager.recordLaunch()
         await manager.flushAnalytics()
         let pending = try XCTUnwrap(manager.featurePrompt)
-        XCTAssertEqual(pending.id, "bluetooth_button")
+        XCTAssertEqual(pending.id, "account_username")
         let profile = manager.cloud.user
         let queries = try TelevisionWrappedQueries()
 
@@ -194,7 +197,7 @@ final class TelevisionWrappedStoreTests: XCTestCase {
 
         let rows = try await analytics.read("SELECT event FROM analytics ORDER BY id")
         XCTAssertEqual(rows.compactMap { $0["event"].string }, [
-            "app_launch", "play_pause", "play_pause", "play_pause", "follow_show", "app_launch",
+            "app_launch", "follow_show", "follow_show", "app_launch",
             "sign_out_requested", "feature_prompt_shown", "sign_out_requested",
         ])
     }
@@ -205,7 +208,7 @@ final class TelevisionWrappedStoreTests: XCTestCase {
         defer { defaults.close() }
         let manager = signOutTestManager(defaults, analytics: nil)
         manager.cloud.saveUsername("local.viewer")
-        manager.toggleFollow("Harbor")
+        manager.setFollowing(true, for: "Harbor")
         let profile = manager.cloud.user
         let request = await manager.requestSignOutPrompt()
         XCTAssertNil(request)
@@ -224,7 +227,7 @@ final class TelevisionWrappedStoreTests: XCTestCase {
     }
 
     @MainActor
-    func testOnlyPlayPauseTapsTriggerThePromptAndDismissingItLeavesThePlayerOpen() async throws {
+    func testPlaybackTapsStayLoggedAndOnlyFollowsPromptForAUsernameDuringPlayback() async throws {
         let analytics = try LocalAnalytics(path: ":memory:")
         try await analytics.logTelevisionEvent(.appLaunch)
         let defaults = PlaybackTestDefaults()
@@ -251,14 +254,22 @@ final class TelevisionWrappedStoreTests: XCTestCase {
         manager.playback.pause()
         manager.playback.play()
         for _ in 0..<3 { manager.playback.togglePlayback() }
-        await waitUntil { manager.featurePrompt != nil }
-        let prompt = try XCTUnwrap(manager.featurePrompt)
-        XCTAssertEqual(prompt.activity, "On this device · 2 launches · 3 taps")
-        await manager.flushAnalytics()
-        let events = try await analytics.read("SELECT event FROM analytics ORDER BY id")
+        var events: [AnalyticsRow] = []
+        for _ in 0..<200 {
+            await manager.flushAnalytics()
+            events = try await analytics.read("SELECT event FROM analytics ORDER BY id")
+            if events.filter({ $0["event"].string == "play_pause" }).count >= 3 { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
         XCTAssertEqual(events.filter { $0["event"].string == "play_pause" }.count, 3)
         XCTAssertFalse(events.contains { $0["event"].string == "feature_prompt_shown" })
+        XCTAssertNil(manager.featurePrompt)
 
+        manager.setFollowing(true, for: "Harbor")
+        manager.setFollowing(true, for: "Orchard")
+        await manager.flushAnalytics()
+        let prompt = try XCTUnwrap(manager.featurePrompt)
+        XCTAssertEqual(prompt.activity, "On this device · 2 launches · 2 show follows")
         manager.dismissFeaturePrompt()
         XCTAssertEqual(manager.featurePrompt, prompt, "Disconnecting before presentation keeps the tip pending")
         manager.featurePromptAppeared(prompt)
@@ -268,7 +279,7 @@ final class TelevisionWrappedStoreTests: XCTestCase {
         let shown = try await analytics.read("""
             SELECT json_extract(properties, '$.prompt_id') AS id FROM analytics WHERE event = 'feature_prompt_shown'
             """)
-        XCTAssertEqual(shown.map { $0["id"].string }, ["bluetooth_button"])
+        XCTAssertEqual(shown.map { $0["id"].string }, ["account_username"])
         XCTAssertNil(manager.featurePrompt)
         XCTAssertTrue(manager.isPlaybackPresented)
         XCTAssertEqual(manager.playback.sessionID, session)

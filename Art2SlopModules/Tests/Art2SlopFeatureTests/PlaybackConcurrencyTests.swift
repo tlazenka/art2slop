@@ -43,10 +43,13 @@ final class PlaybackConcurrencyTests: XCTestCase {
         model?.load(playbackTestEpisode(1), resumeFromSavedPosition: false)
         await waitUntil { model?.mediaState == .ready }
         model = nil
-        await waitUntil { released == nil && player.activeItemObservationCount == 0 }
-        XCTAssertTrue(player.playerStatusObservations.allSatisfy { $0.state.isCancelled })
-        XCTAssertTrue(player.statusObservations.allSatisfy { $0.state.isCancelled })
-        XCTAssertTrue(player.mediaServicesResetObservations.allSatisfy { $0.state.isCancelled })
+        // Item and transport streams can finish cancellation in either order.
+        await waitUntil {
+            released == nil && player.activeItemObservationCount == 0
+                && player.playerStatusObservations.allSatisfy { $0.state.isCancelled }
+                && player.statusObservations.allSatisfy { $0.state.isCancelled }
+                && player.mediaServicesResetObservations.allSatisfy { $0.state.isCancelled }
+        }
         player.finishPendingWork()
         store.finishPendingWork()
     }

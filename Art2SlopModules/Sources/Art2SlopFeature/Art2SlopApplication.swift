@@ -258,13 +258,12 @@ private struct StartupFailureView: View {
     let retry: () -> Void
 
     var body: some View {
-        VStack(spacing: 16) {
+        ContentUnavailableView {
             Label(title, systemImage: "exclamationmark.triangle")
-                .font(.title2)
-            Text(message).multilineTextAlignment(.center)
-            Button("Try Again", action: retry).buttonStyle(.borderedProminent)
+        } description: {
+            Text(message)
+        } actions: {
+            Button("Try Again", action: retry)
         }
-        .padding()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

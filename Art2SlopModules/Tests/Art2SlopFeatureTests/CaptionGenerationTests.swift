@@ -3,97 +3,104 @@ import XCTest
 @testable import Art2SlopFeature
 
 final class CaptionGenerationTests: XCTestCase {
-    func testFirstApprovalStagesTheReviewedInputUntilConsentDismisses() throws {
+    func testGenerationRequiresTranscriptText() {
+        var generation = CaptionGeneration()
+        generation.speaker = .meryl
+        for caption in ["", "  \n"] {
+            generation.prepare(frame: UIImage(), caption: caption)
+            XCTAssertNil(generation.request)
+            XCTAssertFalse(generation.isPresentingPlayground)
+        }
+    }
+
+    func testSpeakerQuotesOnlyTheSelectedWordsInThePromptAndStartsOffForEachEditor() {
         var generation = CaptionGeneration()
         let frame = UIImage()
-        generation.askForConsent(frame: frame, caption: "")
-        XCTAssertNil(generation.review)
-        var transcript = CaptionTranscript(line: "First line", precedingLines: ["Earlier"], followingLines: ["Later"])
-        generation.askForConsent(frame: frame, caption: transcript.selectedText)
-        let review = try XCTUnwrap(generation.review)
-        XCTAssertNil(generation.request)
-        XCTAssertFalse(generation.isPresentingPlayground)
+        var transcript = CaptionTranscript(line: "First line", followingLines: ["I need a coffee before work."])
+        let saying = "I need a coffee"
+        transcript.select((transcript.text as NSString).range(of: saying))
+        XCTAssertEqual(generation.speaker, .off)
+        let prompts = [
+            saying,
+            "\"I need a coffee\", as spoken by Meryl Stroop",
+            "\"I need a coffee\", as spoken by Pope Urban VI",
+            "\"I need a coffee\", as spoken by Teddy Riley",
+        ]
+        XCTAssertEqual(CaptionGeneration.Speaker.allCases.count, prompts.count)
+        for (speaker, expected) in zip(CaptionGeneration.Speaker.allCases, prompts) {
+            generation.speaker = speaker
+            generation.prepare(frame: frame, caption: transcript.selectedText)
+            generation.speaker = .off
+            XCTAssertEqual(generation.request?.prompt, expected)
+            XCTAssertEqual(transcript.selectedText, saying)
+        }
+        generation.prepare(frame: frame, caption: transcript.selectedText)
+        XCTAssertEqual(generation.request?.prompt, saying)
+    }
 
-        transcript.select((transcript.text as NSString).range(of: "Later"))
-        generation.approve(review)
-        XCTAssertNil(generation.review)
+    func testFirstTapStagesTheOriginalAndSelectedWordsForTheSystemSheet() throws {
+        var generation = CaptionGeneration()
+        let frame = UIImage()
+        var transcript = CaptionTranscript(line: "First line", precedingLines: ["Earlier"], followingLines: ["Later"])
+        generation.prepare(frame: frame, caption: transcript.selectedText)
         XCTAssertFalse(generation.isPresentingPlayground)
         let request = try XCTUnwrap(generation.request)
-        XCTAssertTrue(request.frame === frame)
-        XCTAssertEqual(request.caption, "First line")
-
-        generation.reviewDidDismiss(supported: true)
+        transcript.select((transcript.text as NSString).range(of: "Later"))
+        generation.present(requestID: request.id, supported: true)
         XCTAssertTrue(generation.isPresentingPlayground)
-        XCTAssertEqual(generation.request?.id, review.id)
-        generation.playgroundDidDismiss(requestID: request.id)
+        XCTAssertTrue(generation.request?.frame === frame)
+        XCTAssertEqual(generation.request?.prompt, "First line")
+
+        generation.cancel(requestID: request.id)
         XCTAssertFalse(generation.isPresentingPlayground)
         XCTAssertNil(generation.request)
         XCTAssertNil(generation.generated)
         try present(&generation, frame: frame, caption: transcript.selectedText)
-        XCTAssertEqual(generation.request?.caption, "Later")
+        XCTAssertEqual(generation.request?.prompt, "Later")
     }
 
-    func testCancelledReviewCannotOpenPlaygroundOrApproveTheNextSelection() throws {
+    func testLosingSupportBeforePresentationClearsRequest() throws {
         var generation = CaptionGeneration()
-        let frame = UIImage()
-        generation.askForConsent(frame: frame, caption: "First")
-        let cancelled = try XCTUnwrap(generation.review)
-        generation.review = nil
-        generation.reviewDidDismiss(supported: true)
-        XCTAssertNil(generation.request)
-        XCTAssertFalse(generation.isPresentingPlayground)
-
-        generation.askForConsent(frame: frame, caption: "Second")
-        generation.approve(cancelled)
-        XCTAssertEqual(generation.review?.caption, "Second")
+        generation.prepare(frame: UIImage(), caption: "First")
+        let id = try XCTUnwrap(generation.request?.id)
+        generation.present(requestID: id, supported: false)
+        generation.present(requestID: id, supported: true)
         XCTAssertNil(generation.request)
         XCTAssertFalse(generation.isPresentingPlayground)
     }
 
-    func testLosingSupportDuringConsentDiscardsApproval() throws {
+    func testRetryAfterMissedPresentationIgnoresOldCallbacks() throws {
         var generation = CaptionGeneration()
-        generation.askForConsent(frame: UIImage(), caption: "First")
-        let review = try XCTUnwrap(generation.review)
-        generation.approve(review)
-        generation.reviewDidDismiss(supported: false)
-        generation.reviewDidDismiss(supported: true)
-        XCTAssertNil(generation.request)
+        let frame = UIImage()
+        let first = try present(&generation, frame: frame, caption: "First")
+        generation.prepare(frame: frame, caption: "Second")
+        let second = try XCTUnwrap(generation.request?.id)
+        XCTAssertNotEqual(first, second)
+        generation.present(requestID: first, supported: true)
         XCTAssertFalse(generation.isPresentingPlayground)
-    }
+        generation.present(requestID: second, supported: true)
+        generation.sheetDidClose(requestID: first)
+        generation.cancel(requestID: first)
 
-    func testRetryAfterMissedPresentationRequiresNewConsent() throws {
-        var generation = CaptionGeneration()
-        let frame = UIImage()
-        try present(&generation, frame: frame, caption: "First")
-        // Simulate a presentation that never calls completion or cancellation.
-        try present(&generation, frame: frame, caption: "Second")
-        XCTAssertEqual(generation.request?.caption, "Second")
-    }
-
-    func testLateCancellationDoesNotDiscardANewerReviewOrPresentation() throws {
-        var generation = CaptionGeneration()
-        let frame = UIImage()
-        try present(&generation, frame: frame, caption: "First")
-        let first = try XCTUnwrap(generation.request)
-        generation.askForConsent(frame: frame, caption: "Second")
-        generation.playgroundDidDismiss(requestID: first.id)
-        let second = try XCTUnwrap(generation.review)
-        generation.approve(second)
-        generation.reviewDidDismiss(supported: true)
-        generation.playgroundDidDismiss(requestID: first.id)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".png")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data("Stale result".utf8).write(to: url)
+        try generation.receive(temporaryFile: url, requestID: first)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
         XCTAssertTrue(generation.isPresentingPlayground)
-        XCTAssertEqual(generation.request?.id, second.id)
+        XCTAssertEqual(generation.request?.id, second)
+        XCTAssertEqual(generation.request?.prompt, "Second")
+        XCTAssertNil(generation.generated)
     }
 
-    private func present(_ generation: inout CaptionGeneration, frame: UIImage, caption: String) throws {
-        generation.askForConsent(frame: frame, caption: caption)
-        let review = try XCTUnwrap(generation.review)
-        XCTAssertNil(generation.request)
+    @discardableResult
+    private func present(_ generation: inout CaptionGeneration, frame: UIImage, caption: String) throws -> UUID {
+        generation.prepare(frame: frame, caption: caption)
+        let id = try XCTUnwrap(generation.request?.id)
         XCTAssertFalse(generation.isPresentingPlayground)
-        generation.approve(review)
-        XCTAssertFalse(generation.isPresentingPlayground)
-        generation.reviewDidDismiss(supported: true)
+        generation.present(requestID: id, supported: true)
         XCTAssertTrue(generation.isPresentingPlayground)
+        return id
     }
 
     @MainActor
@@ -106,8 +113,10 @@ final class CaptionGenerationTests: XCTestCase {
         }
         try XCTUnwrap(frame.pngData()).write(to: url)
         var generation = CaptionGeneration()
-        try present(&generation, frame: frame, caption: "Hello")
-        try generation.receive(temporaryFile: url)
+        let first = try present(&generation, frame: frame, caption: "Hello")
+        generation.sheetDidClose(requestID: first)
+        XCTAssertFalse(generation.isPresentingPlayground)
+        try generation.receive(temporaryFile: url, requestID: first)
         XCTAssertNil(generation.request)
         XCTAssertFalse(generation.isPresentingPlayground)
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
@@ -116,14 +125,14 @@ final class CaptionGenerationTests: XCTestCase {
         XCTAssertTrue(generation.showGenerated)
 
         generation.showGenerated = false
-        try present(&generation, frame: frame, caption: "Another version")
-        generation.dismiss()
+        let second = try present(&generation, frame: frame, caption: "Another version")
+        generation.cancel(requestID: second)
         XCTAssertFalse(generation.showGenerated)
         XCTAssertTrue(generation.generated === accepted)
 
-        try present(&generation, frame: frame, caption: "Try again")
+        let third = try present(&generation, frame: frame, caption: "Try again")
         try Data("Unreadable image".utf8).write(to: url)
-        XCTAssertThrowsError(try generation.receive(temporaryFile: url))
+        XCTAssertThrowsError(try generation.receive(temporaryFile: url, requestID: third))
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
         XCTAssertNil(generation.request)
         XCTAssertFalse(generation.showGenerated)

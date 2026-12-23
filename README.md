@@ -46,7 +46,25 @@ psql -h localhost -p 5433 -U tv_owner -d tvblaster
 
 (the password can be blank in your database client)
 
+## FQA (Frequently Questioned Answers)
+
+Why does the Xcode project take so long to compile?
+
+_Likely_ due to (mis)use of some Swift macros, underpinning what's technically not dead code (it pops up a mock Bluetooth® wizard)
+
+## _🇪🇪 Bug bounty 🇪🇪_
+
+As of 12/22/26, we've discovered some inconsistencies with how [Image Playground](https://developer.apple.com/documentation/imageplayground) treats Pope Urban VI
+
+_Recommendations_
+
+1. Declare him the Antipope
+1. Declare him l’Antéchrist
+
 ## TODO
 
 - [ ] Tamper-Evident Slop Log
 
+## TestFlight?
+
+Do reach out, and we will send you the packet to apply to our Marketing role

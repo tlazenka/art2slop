@@ -17,10 +17,7 @@ struct CaptionFontPicker: View {
         Button {
             showingPicker = true
         } label: {
-            LabeledContent("Font") {
-                Text(displayName)
-                Image(systemName: "chevron.up.chevron.down").font(.caption)
-            }
+            LabeledContent("Font", value: displayName)
         }
         .accessibilityIdentifier("tv.caption.font")
         .sheet(isPresented: $showingPicker) {

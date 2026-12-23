@@ -17,7 +17,7 @@ final class MockFlicClient: FlicSimulation {
 
     private var stateBeforeScan: FlicButtonState?
 
-    init(serialNumber: String = "MOCK-FLIC-001") {
+    init(serialNumber: String = "MOCK-PUCK-001") {
         button = FlicButton(serialNumber: serialNumber)
     }
 

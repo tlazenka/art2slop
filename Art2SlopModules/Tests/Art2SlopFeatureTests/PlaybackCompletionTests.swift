@@ -15,8 +15,8 @@ final class PlaybackCompletionTests: XCTestCase {
 
         fixture.transport.emitDuration(2_700)
         await waitUntil { fixture.manager.playback.duration == 2_700 }
-        fixture.transport.emitTime(2_697.3, every: 0.5)
-        fixture.transport.emitTime(2_700, every: 0.5)
+        fixture.transport.emitTime(2_697.3, every: PlaybackModel.displayInterval)
+        fixture.transport.emitTime(2_700, every: PlaybackModel.displayInterval)
         await waitUntil { fixture.manager.playback.positionFraction == 1 }
         XCTAssertTrue(events.endedEpisodes.isEmpty)
         XCTAssertTrue(fixture.progressStore.resetRequests.isEmpty)

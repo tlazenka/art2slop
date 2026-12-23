@@ -4,11 +4,7 @@ WITH rule(id, priority, min_launches, action, min_actions, action_label, count_l
     VALUES ('account_username', 1, 2, 'follow_show', 2, 'show follows', 'show follows',
             'Choose a username',
             'Give your account a name you’ll recognize in Settings.',
-            'Server sync is optional. You can keep using the app offline.'),
-           ('bluetooth_button', 2, 2, 'play_pause', 3, 'taps on Play/Pause', 'taps',
-            'Connect a Bluetooth button',
-            'Use a physical button to play or pause without reaching for the screen.',
-            'This demo uses a simulated Flic button. No Bluetooth hardware is needed.')
+            'Server sync is optional. You can keep using the app offline.')
 ),
 activity AS (
     SELECT event, COUNT(*) AS total

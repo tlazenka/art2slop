@@ -85,7 +85,7 @@ struct VideoPlayerView: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: VideoPlayerUIView, context: Context) {
-        uiView.setPlayer(player)
+        if uiView.player !== player { uiView.setPlayer(player) }
     }
 
     static func dismantleUIView(_ uiView: VideoPlayerUIView, coordinator: ()) {
@@ -97,42 +97,62 @@ struct VideoPlayerView: UIViewRepresentable {
 struct VideoPlayerControlsView: View {
     @ObservedObject var model: PlaybackModel
     let onUserInteraction: () -> Void
+    @State private var editingPosition = false
+    @State private var transcript: PlaybackTranscript?
+
+    private var position: Binding<Double> {
+        Binding(get: { model.positionFraction }, set: { fraction in
+            // Keyboard and accessibility adjustments can arrive without a drag.
+            if !editingPosition {
+                model.beginSeeking()
+                onUserInteraction()
+            }
+            model.updateSeeking(to: fraction)
+            if !editingPosition { model.endSeeking() }
+        })
+    }
 
     var body: some View {
+        let seconds = model.displaySeconds
+        let elapsed = seconds.asHMS
         VStack {
-            HStack {
-                Image(systemName: "speaker.zzz").padding(.trailing, 10)
-                PlaybackVolumeSlider(settings: model.volumeSettings)
-            }.padding(10)
+            if let line = transcript?.line(at: seconds) {
+                Text(verbatim: line)
+                    .font(.callout)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2, reservesSpace: true)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("tv.player.transcript")
+            }
             if let audioError = model.audioError {
-                Text(audioError)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 10)
+                Label(audioError, systemImage: "speaker.slash")
+                    .font(.footnote)
             }
             if let seekError = model.seekError {
-                VStack(spacing: 8) {
-                    Text(seekError).font(.caption)
-                    Button("Retry Playback") {
-                        model.retryPlayback()
-                        onUserInteraction()
-                    }
+                Label(seekError, systemImage: "exclamationmark.triangle")
+                    .font(.footnote)
+                Button("Retry Playback") {
+                    model.retryPlayback()
+                    onUserInteraction()
                 }
-                .padding(.horizontal, 10)
             }
             HStack {
-                Button {
+                // Only an explicit press records a play/pause event.
+                Button(model.isPaused ? "Play" : "Pause", systemImage: model.isPaused ? "play.fill" : "pause.fill") {
                     model.togglePlayback()
                     onUserInteraction()
-                } label: {
-                    Image(systemName: model.isPaused ? "play" : "pause")
-                        .padding(.trailing, 10)
                 }
-                .frame(minWidth: 44, idealWidth: 44, maxWidth: 44)
-                .accessibilityLabel(Text(model.isPaused ? "Play" : "Pause"))
-                .disabled(model.isPreparing || model.mediaError != nil)
-                Text("\((model.positionFraction * model.duration).asHMS)")
-                Slider(value: $model.positionFraction, in: 0...1) { editing in
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .labelStyle(.iconOnly)
+                Slider(value: position, in: 0...1) {
+                    Text("Playback position")
+                } minimumValueLabel: {
+                    Text(elapsed).monospacedDigit()
+                } maximumValueLabel: {
+                    Text(model.duration.asHMS).monospacedDigit()
+                } onEditingChanged: { editing in
+                    editingPosition = editing
                     if editing {
                         model.beginSeeking()
                         onUserInteraction()
@@ -140,10 +160,25 @@ struct VideoPlayerControlsView: View {
                         model.endSeeking()
                     }
                 }
-                .disabled(model.duration <= 0 || model.isPreparing || model.mediaError != nil)
-                .accessibilityLabel("Playback position")
-                Text("\(model.duration.asHMS)")
-            }.padding(10)
+                .disabled(model.duration <= 0)
+                .accessibilityValue("\(elapsed) of \(model.duration.asHMS)")
+            }
+            PlaybackVolumeSlider(settings: model.volumeSettings)
+        }
+        .padding(.horizontal)
+        .task {
+            guard let path = model.media?.localUrl.lastPathComponent,
+                  let queue = await TelevisionContentService.shared.queue() else { return }
+            for await active in await queue.transcriptionActivity(for: path) {
+                guard !Task.isCancelled else { return }
+                if active {
+                    transcript = nil
+                    continue
+                }
+                let loaded = try? await queue.content.store.playbackTranscript(at: path)
+                guard !Task.isCancelled else { return }
+                transcript = loaded
+            }
         }
     }
 }
@@ -154,41 +189,32 @@ struct VideoPlayerContainerView: View {
     let onUserInteraction: () -> Void
 
     var body: some View {
-        VStack {
-            ZStack {
-                VideoPlayerView(player: model.player)
-                if let media = model.media, media.isAudio {
-                    // Audio has no picture; show what is playing instead of black.
-                    VStack(spacing: 12) {
-                        Image(systemName: "waveform")
-                            .font(.system(size: 56))
-                        Text(media.title)
-                            .font(.headline)
-                            .multilineTextAlignment(.center)
-                    }
-                    .foregroundColor(.secondary)
-                    .padding()
-                    .accessibilityElement(children: .combine)
-                }
-                if model.isPreparing {
-                    ProgressView(model.media?.isAudio == true ? "Preparing audio…" : "Preparing video…")
-                        .padding()
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-                } else if let mediaError = model.mediaError {
-                    VStack(spacing: 16) {
-                        Text(mediaError).multilineTextAlignment(.center)
-                        Button("Retry Playback") {
-                            model.retryPlayback()
-                            onUserInteraction()
-                        }
-                        .buttonStyle(.borderedProminent)
-                    }
-                    .padding()
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-                    .padding()
+        if model.isPreparing {
+            ProgressView(model.media?.isAudio == true ? "Preparing audio…" : "Preparing video…")
+        } else if let mediaError = model.mediaError {
+            ContentUnavailableView {
+                Label("Playback unavailable", systemImage: "exclamationmark.triangle")
+            } description: {
+                Text(mediaError)
+            } actions: {
+                Button("Retry Playback") {
+                    model.retryPlayback()
+                    onUserInteraction()
                 }
             }
-            VideoPlayerControlsView(model: model, onUserInteraction: onUserInteraction)
+        } else {
+            VStack {
+                if let media = model.media, media.isAudio {
+                    Label(media.title, systemImage: "waveform")
+                        .font(.headline)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    VideoPlayerView(player: model.player)
+                }
+                VideoPlayerControlsView(model: model, onUserInteraction: onUserInteraction)
+                    .id(model.sessionID)
+            }
         }
     }
 }

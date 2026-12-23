@@ -14,7 +14,7 @@ final class PlaybackMediaServicesResetTests: XCTestCase {
             let previousPlayer = fixture.model.player
             fixture.transport.emitDuration(200)
             await waitUntil { fixture.model.duration == 200 }
-            fixture.transport.emitTime(42.5, every: 0.5)
+            fixture.transport.emitTime(42.5, every: PlaybackModel.displayInterval)
             await waitUntil { fixture.model.positionFraction == 42.5 / 200 }
             var expectedPosition = 42.5
 
@@ -157,7 +157,7 @@ final class PlaybackMediaServicesResetTests: XCTestCase {
         await startReadyPlayback(fixture, episode: playbackTestEpisode(1))
         fixture.transport.emitDuration(200)
         await waitUntil { fixture.model.duration == 200 }
-        fixture.transport.emitTime(34.5, every: 0.5)
+        fixture.transport.emitTime(34.5, every: PlaybackModel.displayInterval)
         await waitUntil { fixture.model.positionFraction == 34.5 / 200 }
         let initialActivations = fixture.audioSession.activationCount
         let initialPlays = fixture.transport.playVolumes.count
@@ -217,7 +217,7 @@ final class PlaybackMediaServicesResetTests: XCTestCase {
         let previousTime = try XCTUnwrap(fixture.transport.timeObservations.first { $0.interval == 5 })
         fixture.transport.emitDuration(200)
         await waitUntil { fixture.model.duration == 200 }
-        fixture.transport.emitTime(57.25, every: 0.5)
+        fixture.transport.emitTime(57.25, every: PlaybackModel.displayInterval)
         await waitUntil { fixture.model.positionFraction == 57.25 / 200 }
         fixture.transport.emitPlayerStatus(.failed, error: resetFailure())
         await assertRecoveryNeeded(fixture.model)
@@ -262,7 +262,7 @@ final class PlaybackMediaServicesResetTests: XCTestCase {
         await startReadyPlayback(fixture, episode: playbackTestEpisode(1))
         fixture.transport.emitDuration(200)
         await waitUntil { fixture.model.duration == 200 }
-        fixture.transport.emitTime(31.5, every: 0.5)
+        fixture.transport.emitTime(31.5, every: PlaybackModel.displayInterval)
         await waitUntil { fixture.model.positionFraction == 31.5 / 200 }
         fixture.audioSession.configurationResetError = resetFailure()
         let activationsBeforeReset = fixture.audioSession.activationCount
@@ -335,7 +335,7 @@ final class PlaybackMediaServicesResetTests: XCTestCase {
                 await waitUntil { fixture.manager.playback.duration == 200 }
                 fixture.transport.emitTime(195, every: 5)
                 await waitUntil { fixture.progressStore.savedPositions.last?.seconds == 195 }
-                fixture.transport.emitTime(200, every: 0.5)
+                fixture.transport.emitTime(200, every: PlaybackModel.displayInterval)
                 await waitUntil { fixture.manager.playback.positionFraction == 1 }
                 fixture.transport.emitEnd(for: completedItem)
                 await waitUntil { fixture.progressStore.resetRequests.count == 1 }

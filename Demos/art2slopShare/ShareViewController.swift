@@ -5,28 +5,13 @@ import UIKit
 final class ShareViewController: UIViewController {
     private var started = false
     private var intakeTask: Task<Void, Never>?
-    private let done = UIButton(type: .system)
-    private let status = UILabel()
 
-    override func loadView() {
-        let view = UIView()
+    override func viewDidLoad() {
+        super.viewDidLoad()
         view.backgroundColor = .systemBackground
-        status.numberOfLines = 0
-        status.text = "Saving shared files…"
-        done.isEnabled = false
-        done.setTitle("Done", for: .normal)
-        done.addTarget(self, action: #selector(finish), for: .touchUpInside)
-        let stack = UIStackView(arrangedSubviews: [status, done])
-        stack.axis = .vertical
-        stack.spacing = 16
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 24),
-            stack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -24),
-            stack.centerYAnchor.constraint(equalTo: view.centerYAnchor)
-        ])
-        self.view = view
+        var loading = UIContentUnavailableConfiguration.loading()
+        loading.text = "Saving shared files…"
+        contentUnavailableConfiguration = loading
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -38,18 +23,31 @@ final class ShareViewController: UIViewController {
             do {
                 let report = try await ShareIntake.receive(items)
                 guard !Task.isCancelled, let self else { return }
-                self.done.isEnabled = true
-                self.status.text = report.message
-                if report.failures.isEmpty { self.finish() }
+                if report.failures.isEmpty {
+                    self.finish()
+                } else {
+                    self.showFailure(report.message)
+                }
             } catch {
-                guard !Task.isCancelled, let self else { return }
-                self.done.isEnabled = true
-                self.status.text = error.localizedDescription
+                guard !Task.isCancelled else { return }
+                self?.showFailure(error.localizedDescription)
             }
         }
     }
 
-    @objc private func finish() { extensionContext?.completeRequest(returningItems: nil) }
+    private func showFailure(_ message: String) {
+        var failure = UIContentUnavailableConfiguration.empty()
+        failure.image = UIImage(systemName: "exclamationmark.triangle")
+        failure.text = "Some files couldn’t be saved"
+        failure.secondaryText = message
+        var done = UIButton.Configuration.filled()
+        done.title = "Done"
+        failure.button = done
+        failure.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.finish() }
+        contentUnavailableConfiguration = failure
+    }
+
+    private func finish() { extensionContext?.completeRequest(returningItems: nil) }
 
     deinit { intakeTask?.cancel() }
 }

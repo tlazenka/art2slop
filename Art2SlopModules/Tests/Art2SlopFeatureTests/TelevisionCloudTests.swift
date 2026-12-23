@@ -28,13 +28,34 @@ final class TelevisionCloudTests: XCTestCase {
     }
 
     @MainActor
+    func testRepeatedFollowValuesDoNotReverseTheSelectionOrInvalidateAReview() async throws {
+        let client = model()
+        XCTAssertFalse(client.setFollowing(false, for: "A"))
+        XCTAssertFalse(client.setFollowing(true, for: "  "))
+        XCTAssertTrue(client.setFollowing(true, for: " A "))
+        await api.propose(revision: 5)
+        client.connect()
+        await client.waitForSync()
+        let review = try XCTUnwrap(client.conflict)
+        XCTAssertEqual(review.proposed.revision, 5)
+        XCTAssertFalse(client.setFollowing(true, for: "A"))
+        XCTAssertFalse(client.setFollowing(false, for: "B"))
+        XCTAssertEqual(client.user.follows, ["A"])
+        XCTAssertEqual(client.conflict?.id, review.id)
+        client.disconnect()
+        XCTAssertTrue(client.setFollowing(false, for: "A"))
+        XCTAssertFalse(client.setFollowing(false, for: " A "))
+        XCTAssertTrue(model().user.follows.isEmpty)
+    }
+
+    @MainActor
     func testOfflineEditsAndServerChangesNeverImplyConsent() async throws {
         let client = model()
         client.start()
         client.saveUsername(" new_reader ")
-        XCTAssertEqual(client.toggleFollow("A"), true)
-        XCTAssertEqual(client.toggleFollow("B"), true)
-        XCTAssertEqual(client.toggleFollow("A"), false)
+        XCTAssertTrue(client.setFollowing(true, for: "A"))
+        XCTAssertTrue(client.setFollowing(true, for: "B"))
+        XCTAssertTrue(client.setFollowing(false, for: "A"))
         let relaunched = model()
         XCTAssertEqual(relaunched.user, client.user)
         XCTAssertEqual(relaunched.user.follows, ["B"])
@@ -149,7 +170,7 @@ final class TelevisionCloudTests: XCTestCase {
         }
         let client = offline()
         client.saveUsername("old_reader")
-        client.toggleFollow("A")
+        client.setFollowing(true, for: "A")
         let prior = client.user.localUserID
         try await client.signOut()
         XCTAssertNotEqual(client.user.localUserID, prior)
@@ -163,7 +184,7 @@ final class TelevisionCloudTests: XCTestCase {
     func testDisconnectPreservesProfileButOfflineSignOutClearsItWithoutRevoking() async throws {
         let client = model()
         client.saveUsername("old_reader")
-        client.toggleFollow("A")
+        client.setFollowing(true, for: "A")
         client.connect()
         await client.waitForSync()
         let profile = client.user
@@ -211,20 +232,22 @@ final class TelevisionCloudTests: XCTestCase {
     func testConflictIsPreviewOnlyAndANewerRevisionNeedsAnotherDecision() async throws {
         let client = model()
         client.saveUsername("local.reader")
-        client.toggleFollow("A")
+        client.setFollowing(true, for: "A")
         let original = client.user
         await api.propose(revision: 7)
         client.connect()
         await client.waitForSync()
-        XCTAssertEqual(client.conflict?.revision, 7)
+        let first = try XCTUnwrap(client.conflict)
+        XCTAssertEqual(first.proposed.revision, 7)
         XCTAssertEqual(client.user, original)
         XCTAssertFalse(client.isConnected)
         await api.propose(revision: 8)
-        client.resolveConflict(merge: true)
+        client.resolveConflict(.replaceLocal, reviewID: first.id)
         await client.waitForSync()
-        XCTAssertEqual(client.conflict?.revision, 8)
+        let next = try XCTUnwrap(client.conflict)
+        XCTAssertEqual(next.proposed.revision, 8)
         XCTAssertEqual(client.user, original)
-        client.resolveConflict(merge: false)
+        client.resolveConflict(.keepBoth, reviewID: next.id)
         await client.waitForSync()
         XCTAssertTrue(client.isConnected)
         XCTAssertNil(client.conflict)
@@ -236,14 +259,49 @@ final class TelevisionCloudTests: XCTestCase {
     }
 
     @MainActor
-    func testNewLocalEditInvalidatesPendingApproval() async {
+    func testReviewShowsEveryFollowAndOnlyTheCurrentSheetCanDecide() async throws {
         let client = model()
-        client.toggleFollow("A")
+        let local = ["A", "B", "C", "D", "E"]
+        for name in local { client.setFollowing(true, for: name) }
+        let proposed = local + ["F"]
+        await api.propose(revision: 6, follows: proposed)
+        client.connect()
+        await client.waitForSync()
+        let first = try XCTUnwrap(client.conflict)
+        XCTAssertEqual(first.local.follows, local)
+        XCTAssertNil(first.local.username)
+        XCTAssertEqual(first.proposed.follows, proposed)
+        XCTAssertEqual(first.proposed.username, "alice")
+
+        client.resolveConflict(.workOffline, reviewID: first.id)
+        XCTAssertFalse(client.isEnabled)
+        XCTAssertNil(client.conflict)
+        XCTAssertEqual(client.user, first.local)
+        client.connect()
+        await client.waitForSync()
+        let current = try XCTUnwrap(client.conflict)
+        XCTAssertEqual(current.proposed, first.proposed)
+        XCTAssertNotEqual(current.id, first.id)
+        client.resolveConflict(.keepBoth, reviewID: first.id)
+        client.resolveConflict(.replaceLocal, reviewID: first.id)
+        client.resolveConflict(.workOffline, reviewID: first.id)
+        XCTAssertEqual(client.conflict?.id, current.id)
+        XCTAssertTrue(client.isEnabled)
+        XCTAssertEqual(client.user, first.local)
+        let requests = await api.submitted
+        XCTAssertEqual(requests.map { $0.1 }, [nil, nil])
+    }
+
+    @MainActor
+    func testNewLocalEditInvalidatesPendingApproval() async throws {
+        let client = model()
+        client.setFollowing(true, for: "A")
         await api.propose(revision: 4)
         client.connect()
         await client.waitForSync()
-        client.resolveConflict(merge: true)
-        client.toggleFollow("New")
+        let review = try XCTUnwrap(client.conflict)
+        client.resolveConflict(.replaceLocal, reviewID: review.id)
+        client.setFollowing(true, for: "New")
         await client.waitForSync()
         XCTAssertEqual(client.user.follows, ["A", "New"])
         XCTAssertNotNil(client.conflict)
@@ -344,16 +402,16 @@ final class TelevisionCloudTests: XCTestCase {
     }
 
     @MainActor
-    func testConfirmedMergeUsesReviewedProfile() async {
+    func testConfirmedMergeUsesReviewedProfile() async throws {
         let client = model()
-        client.toggleFollow("A")
+        client.setFollowing(true, for: "A")
         await api.propose(revision: 2)
         client.connect()
         await client.waitForSync()
-        let proposal = client.conflict
-        client.resolveConflict(merge: true)
+        let review = try XCTUnwrap(client.conflict)
+        client.resolveConflict(.replaceLocal, reviewID: review.id)
         await client.waitForSync()
-        XCTAssertEqual(client.user.follows, proposal?.follows)
+        XCTAssertEqual(client.user.follows, review.proposed.follows)
         XCTAssertEqual(client.user.username, "alice")
         XCTAssertEqual(client.user.revision, 3)
     }
@@ -366,6 +424,7 @@ private actor CloudProbe: CloudAPI {
     private(set) var recommendationCursors: [Int64] = []
     private(set) var submitted: [(CloudProfile, CloudResolution?)] = []
     private var revision: Int?
+    private var proposedFollows: [String] = []
     private var hold = false
     private var holdRecommendation = false
     private var failRecommendation = false
@@ -373,7 +432,10 @@ private actor CloudProbe: CloudAPI {
     let resume = AsyncStream<Void>.makeStream()
 
     func holdNextBatch() { hold = true }
-    func propose(revision: Int) { self.revision = revision }
+    func propose(revision: Int, follows: [String] = ["A", "B"]) {
+        self.revision = revision
+        proposedFollows = follows
+    }
 
     func issue(installationID: UUID, localUserID: UUID, restoring: CloudToken?) -> CloudToken {
         issued += 1
@@ -389,7 +451,7 @@ private actor CloudProbe: CloudAPI {
                 result.localUserID = UUID()
             } else {
                 result.username = "alice"
-                result.follows = ["A", "B"]
+                result.follows = proposedFollows
             }
             result.revision = conflict ? revision : revision + 1
             return CloudProfileResult(profile: result, conflict: conflict)

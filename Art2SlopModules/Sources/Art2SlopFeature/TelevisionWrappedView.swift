@@ -42,6 +42,9 @@ private struct WrappedScreen: View {
                 } else if store.isRefreshing {
                     ProgressView("Counting up…")
                         .padding(.top, 48)
+                } else if let failure = store.failure {
+                    ContentUnavailableView("Wrapped unavailable", systemImage: "exclamationmark.triangle",
+                                           description: Text(failure))
                 } else {
                     ContentUnavailableView(
                         "Nothing to wrap yet",
@@ -50,8 +53,8 @@ private struct WrappedScreen: View {
                     )
                     .padding(.top, 48)
                 }
-                if let failure = store.failure {
-                    Text(failure)
+                if selected != nil, let failure = store.failure {
+                    Label(failure, systemImage: "exclamationmark.triangle")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -87,7 +90,7 @@ private struct WrappedPeriodView: View {
             headline
             let series = ranked(.series)
             if !series.isEmpty {
-                WrappedCard("Top series", systemImage: "tv", tint: .orange) {
+                group("Top series", systemImage: "tv", tint: .orange) {
                     ForEach(series) { row in
                         WrappedRow(rank: row.rank, title: row.title, value: WrappedFormat.amount(seconds: row.seconds, plays: row.count))
                     }
@@ -95,7 +98,7 @@ private struct WrappedPeriodView: View {
             }
             let titles = ranked(.title)
             if !titles.isEmpty {
-                WrappedCard("Top episodes, videos and audio", systemImage: "play.rectangle.on.rectangle", tint: .pink) {
+                group("Top episodes, videos and audio", systemImage: "play.rectangle.on.rectangle", tint: .pink) {
                     ForEach(titles) { row in
                         WrappedRow(rank: row.rank, title: row.title, subtitle: titleDetail(row),
                                    value: WrappedFormat.amount(seconds: row.seconds, plays: row.count))
@@ -110,7 +113,7 @@ private struct WrappedPeriodView: View {
             }
             let binges = ranked(.binge)
             if !binges.isEmpty {
-                WrappedCard("Binges", systemImage: "flame", tint: .red) {
+                group("Binges", systemImage: "flame", tint: .red) {
                     ForEach(binges) { row in
                         WrappedRow(rank: row.rank, title: row.title,
                                    subtitle: row.date.map { $0.formatted(date: .abbreviated, time: .omitted) },
@@ -120,7 +123,7 @@ private struct WrappedPeriodView: View {
             }
             let pairs = ranked(.pair)
             if !pairs.isEmpty {
-                WrappedCard("Series that follow each other", systemImage: "arrow.triangle.branch", tint: .blue) {
+                group("Series that follow each other", systemImage: "arrow.triangle.branch", tint: .blue) {
                     ForEach(pairs) { row in
                         WrappedRow(rank: row.rank, title: "\(row.title) → \(row.subtitle ?? "")",
                                    value: row.count == 1 ? "Once" : "\(row.count) times")
@@ -129,7 +132,7 @@ private struct WrappedPeriodView: View {
             }
             let searches = ranked(.search)
             if !searches.isEmpty {
-                WrappedCard("Searches", systemImage: "magnifyingglass", tint: .teal) {
+                group("Searches", systemImage: "magnifyingglass", tint: .teal) {
                     ForEach(searches) { row in
                         WrappedRow(rank: row.rank, title: row.title, value: row.count == 1 ? "Once" : "\(row.count) times")
                     }
@@ -143,7 +146,7 @@ private struct WrappedPeriodView: View {
     }
 
     private var headline: some View {
-        WrappedCard(period.title, systemImage: "sparkles", tint: .indigo) {
+        group(period.title, systemImage: "sparkles", tint: .indigo) {
             VStack(alignment: .leading, spacing: 4) {
                 if period.totalSeconds > 0 {
                     Text(WrappedFormat.duration(period.totalSeconds))
@@ -158,12 +161,10 @@ private struct WrappedPeriodView: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 12) {
-                WrappedStat(value: period.plays, label: "plays")
-                WrappedStat(value: period.finishes, label: "played to the end")
-                WrappedStat(value: period.activeDays, label: period.activeDays == 1 ? "day with a play" : "days with a play")
-                WrappedStat(value: period.seriesCount, label: "series")
-            }
+            LabeledContent("Plays", value: period.plays.formatted())
+            LabeledContent("Played to the end", value: period.finishes.formatted())
+            LabeledContent("Days with a play", value: period.activeDays.formatted())
+            LabeledContent("Series", value: period.seriesCount.formatted())
         }
     }
 
@@ -179,7 +180,7 @@ private struct WrappedPeriodView: View {
     }
 
     private var streaks: some View {
-        WrappedCard("Streaks", systemImage: "calendar", tint: .green) {
+        group("Streaks", systemImage: "calendar", tint: .green) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(WrappedFormat.days(period.longestStreakDays) + " in a row")
                     .font(.title2.bold())
@@ -195,7 +196,7 @@ private struct WrappedPeriodView: View {
     }
 
     private var bedtime: some View {
-        WrappedCard("Bedtime", systemImage: "moon.stars", tint: .purple) {
+        group("Bedtime", systemImage: "moon.stars", tint: .purple) {
             if period.lateNights > 0 {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(period.lateNights == 1 ? "1 late night" : "\(period.lateNights) late nights")
@@ -222,33 +223,17 @@ private struct WrappedPeriodView: View {
         default: return nil
         }
     }
-}
 
-@MainActor
-private struct WrappedCard<Content: View>: View {
-    private let title: String
-    private let systemImage: String
-    private let tint: Color
-    private let content: Content
-
-    init(_ title: String, systemImage: String, tint: Color, @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.systemImage = systemImage
-        self.tint = tint
-        self.content = content()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+    private func group<Content: View>(_ title: String, systemImage: String, tint: Color,
+                                      @ViewBuilder content: () -> Content) -> some View {
+        GroupBox {
+            VStack(alignment: .leading, spacing: 12, content: content)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } label: {
             Label(title, systemImage: systemImage)
-                .font(.headline)
                 .foregroundStyle(tint)
                 .accessibilityAddTraits(.isHeader)
-            content
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 
@@ -260,39 +245,22 @@ private struct WrappedRow: View {
     let value: String
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text("\(rank)")
-                .font(.headline.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .frame(minWidth: 20, alignment: .trailing)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).lineLimit(2)
-                if let subtitle {
-                    Text(subtitle).font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            Spacer(minLength: 8)
+        LabeledContent {
             Text(value)
                 .font(.subheadline.monospacedDigit())
-                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.trailing)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-@MainActor
-private struct WrappedStat: View {
-    let value: Int
-    let label: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value.formatted())
-                .font(.title3.bold().monospacedDigit())
-            Text(label)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+        } label: {
+            HStack(alignment: .firstTextBaseline) {
+                Text("\(rank)")
+                    .font(.headline.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                    if let subtitle {
+                        Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
         }
         .accessibilityElement(children: .combine)
     }

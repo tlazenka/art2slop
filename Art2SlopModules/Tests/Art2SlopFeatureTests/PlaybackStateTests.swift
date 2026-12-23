@@ -211,7 +211,7 @@ final class PlaybackStateTests: XCTestCase {
         // progress or finish the episode while its saved position is loading.
         for seconds in [0.0, 200.0] {
             let loadingSamples = fixture.transport.currentItemReadCount
-            fixture.transport.emitTime(seconds, every: 0.5)
+            fixture.transport.emitTime(seconds, every: PlaybackModel.displayInterval)
             fixture.transport.emitTime(seconds, every: 5)
             // One tick per stream makes two item-identity samples an explicit
             // acknowledgement that both consumers ran during this phase.
@@ -228,7 +228,7 @@ final class PlaybackStateTests: XCTestCase {
         // The same protection lasts through the native restoration seek.
         for seconds in [0.0, 200.0] {
             let seekingSamples = fixture.transport.currentItemReadCount
-            fixture.transport.emitTime(seconds, every: 0.5)
+            fixture.transport.emitTime(seconds, every: PlaybackModel.displayInterval)
             fixture.transport.emitTime(seconds, every: 5)
             await waitUntil { fixture.transport.currentItemReadCount >= seekingSamples + 2 }
         }
@@ -239,7 +239,7 @@ final class PlaybackStateTests: XCTestCase {
 
         await completePlaybackSeek(fixture.model, fixture.transport, at: 0, finished: true)
         let resumedSamples = fixture.transport.currentItemReadCount
-        fixture.transport.emitTime(80, every: 0.5)
+        fixture.transport.emitTime(80, every: PlaybackModel.displayInterval)
         await waitUntil { fixture.transport.currentItemReadCount > resumedSamples }
         XCTAssertEqual(fixture.model.positionFraction, 0.4)
         fixture.transport.emitTime(85, every: 5)
