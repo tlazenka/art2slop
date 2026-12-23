@@ -4,7 +4,7 @@
 
 ## Workflow
 
-<img width="500" height="374" alt="nermo" src="https://github.com/user-attachments/assets/07fc8009-2ce6-422d-a417-175a60d9b229" />
+<img width="320" height="696" alt="nermos" src="https://github.com/user-attachments/assets/433ebf4e-de9d-42bc-a97c-22afa7b093c4" />
 
 
 ## iOS and Mac Catalyst, Xcode 27
